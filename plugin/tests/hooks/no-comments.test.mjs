@@ -3,9 +3,10 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
-const HOOK = new URL("../../hooks/no-comments.mjs", import.meta.url).pathname;
+const HOOK = fileURLToPath(new URL("../../hooks/no-comments.mjs", import.meta.url));
 const project = mkdtempSync(join(tmpdir(), "omi-nc-"));
 
 function run(toolName, toolInput) {

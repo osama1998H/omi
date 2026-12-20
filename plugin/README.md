@@ -28,6 +28,8 @@ The recommended model is `opusplan`: Opus in plan mode, Sonnet while executing, 
 - **No dead code:** builders delete what their change orphans, and the reviewer flags the rest. `/omi:sweep` runs each language's detector across the repo and keeps a ledger in `.omi/deadcode.md`.
 - **Agent-time estimates:** a hook logs timings to `.omi/timings.jsonl`. The log is kept per project and excluded from git. `omi:estimate` forecasts in agent minutes from that history.
 - **Short reports:** the first line says what works now, followed by at most 5 lines.
+- **Status band:** a line above the prompt shows the mode (quick or full), the time so far against the estimate, how many helpers ran, and the session cost.
+- **Review with a refactor hint:** `omi:reviewer` lists at most 5 findings and a verdict. When the code it touched has one clear refactoring opportunity, it adds a one-line refactor hint.
 
 ## Data it writes
 
@@ -36,7 +38,8 @@ Everything goes in `<project>/.omi/` and is excluded from git through `.git/info
 ## Requirements
 
 - Node 18+ for the hooks.
-- `sh` and `awk` for the timing hook. On Windows these come with Git Bash.
+- `sh` and `awk` for the timing hook. On Windows these come with Git Bash, which Claude Code uses to run hooks there. CI runs the hook tests on Windows, macOS and Linux.
+- Claude Code 2.1.290 or later for the status band.
 - Optional: per-language dead-code tools (`/omi:setup` offers to install them), Claude in Chrome, and cua-driver for `omi:qa`.
 
 ## Credits

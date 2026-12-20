@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -89,6 +89,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const result = estimate({
     mode: values.mode, size: values.size, units: Number(values.units), depth: Number(values.depth), projectDir: values.project, defaults,
   });
+  mkdirSync(join(values.project, ".omi"), { recursive: true });
+  writeFileSync(join(values.project, ".omi", "current-estimate.json"), JSON.stringify({ seconds: result.seconds, writtenAt: Math.floor(Date.now() / 1000) }));
   const parts = Object.entries(result.breakdown).map(([phase, seconds]) => `${phase} ${minutes(seconds)}`).join(", ");
   process.stdout.write(`≈ ${minutes(result.seconds)} (${parts}; from ${result.source})\n`);
 }
