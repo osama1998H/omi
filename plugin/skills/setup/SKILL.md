@@ -6,7 +6,7 @@ description: Configure Omi for this project: permission mode, an allowlist for t
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/hooks/toolchain.mjs"` to learn the languages and commands.
 2. Draft the change to `.claude/settings.json` (create it if missing; never touch other keys):
    - `model`: `opusplan` (recommended): Opus while in plan mode, Sonnet while executing. Omi's `omi:reviewer` stays on Opus, so review keeps the strong model. In Omi's benchmark, Sonnet as the main model matched every hidden test at less than half of Opus's time and cost.
-   - `advisorModel`: `claude-opus-5-5` (recommended with `opusplan`): Sonnet does the work and can consult Opus as its advisor before big decisions and before finishing. For one session only, the same thing is `claude --advisor claude-opus-5-5`.
+   - `advisorModel`: offer `claude-opus-5-5` as optional, not default. Sonnet does the work and can consult Opus before big decisions. In Omi's benchmark it added about 15% time and cost without changing results on tasks up to a 13-module feature, so suggest it for large or ambiguous work. For one session only, the same thing is `claude --advisor claude-opus-5-5`.
    - `permissions.defaultMode`: `auto` (recommended), or what the user prefers.
    - `permissions.allow`: `Bash(<command>:*)` for each test, type-check and dead-code command found.
    - `permissions.deny`: `Bash(git push --force:*)`, `Bash(rm -rf /:*)`, and anything the user names.

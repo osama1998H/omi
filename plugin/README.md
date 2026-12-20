@@ -17,7 +17,7 @@ A lean harness for Claude Code. It routes each job to the model that fits it, an
 
 It is then active in every project. To set up a project, run `/omi:setup`. It covers the model, permission mode, allowlist and QA checks.
 
-The recommended model is `opusplan` (Opus in plan mode, Sonnet while executing), with Opus as the advisor (`advisorModel`) and `omi:reviewer` on Opus. In Omi's benchmark, Sonnet as the main model passed every hidden test at less than half of Opus's time and cost. With Omi it was the fastest setup tested and added zero comments.
+The recommended model is `opusplan` (Opus in plan mode, Sonnet while executing), with `omi:reviewer` on Opus. An Opus advisor (`advisorModel`) is optional, for large or ambiguous work. See the benchmark below.
 
 ## What it does
 
@@ -30,6 +30,22 @@ The recommended model is `opusplan` (Opus in plan mode, Sonnet while executing),
 - **Short reports:** the first line says what works now, followed by at most 5 lines.
 - **Status band:** a line above the prompt shows the mode (quick or full), the time so far against the estimate, how many helpers ran, and the session cost.
 - **Review with a refactor hint:** `omi:reviewer` lists at most 5 findings and a verdict. When the code it touched has one clear refactoring opportunity, it adds a one-line refactor hint.
+
+## Benchmark
+
+Omi was measured against bare Opus, bare Sonnet, Superpowers 7.0.2 and Ponytail 5.4.0. The harness has hidden tests, an Opus judge, and Python, TypeScript web, Rust, Go and .NET apps, from one-line fixes up to a feature across 13 modules. Full tables are in [`bench/`](../bench).
+
+| Large feature (13 modules, 3 runs each) | Hidden tests | Median time | Cost |
+|---|---|---|---|
+| **Omi + Sonnet main** | 100% | **80 s** | **$1.04** |
+| Sonnet, no plugin | 100% | 89 s | $1.10 |
+| Opus + Superpowers | 100% | 151 s | $2.84 |
+| Opus, no plugin | 100% | 147 s | $3.01 |
+
+- Across Rust, Go and .NET, Omi + Sonnet matched bare Sonnet's correctness.
+- It added **zero comments** (bare Opus adds about 5%).
+- It scored higher with the judge on code, path and report.
+- Parallel builders have not been exercised yet: no tested task was big enough for the model to split it.
 
 ## Data it writes
 

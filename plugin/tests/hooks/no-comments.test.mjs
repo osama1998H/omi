@@ -165,3 +165,9 @@ test("comments already uncommitted when the session started are not blamed on th
   spawnSync("node", [HOOK], { input: JSON.stringify({ hook_event_name: "SessionEnd", session_id: "s1", cwd: dir }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
   assert.equal(existsSync(join(dir, ".omi", "comment-baseline-s1.json")), false);
 });
+
+test("pointer dereference and multiplication lines are code, not comment continuations", () => {
+  assert.equal(write("deref.rs", "fn f(n: &mut u32) {\n    *n = 2;\n}").code, 0);
+  assert.equal(write("deref.go", "func f(n *int) {\n\t*n = 2\n}").code, 0);
+  assert.equal(write("block.ts", "/*\n * still a comment\n */\nexport {};").code, 2);
+});

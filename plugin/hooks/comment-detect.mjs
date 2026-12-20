@@ -44,7 +44,7 @@ function segmentFor(syntax, raw, code) {
   if (syntax === DOCSTRING) return /^[rRuUbBfF]?("""|''')\S/.test(trimmed) ? trimmed : null;
   if (syntax === MARKUP) return /^<!--/.test(trimmed) ? trimmed : null;
   if (syntax === CSS) {
-    if (/^(\*(?![*/])|\*\/)/.test(trimmed)) return trimmed;
+    if (/^(\*(?![*/])(\s|$)|\*\/)/.test(trimmed)) return trimmed;
     const index = code.indexOf("/*");
     return index >= 0 ? code.slice(index) : null;
   }
@@ -54,7 +54,7 @@ function segmentFor(syntax, raw, code) {
     return match ? code.slice(match.index + match[1].length) : null;
   }
   if (syntax === SLASH) {
-    if (/^(\*(?![*/])|\*\/)/.test(trimmed)) return trimmed;
+    if (/^(\*(?![*/])(\s|$)|\*\/)/.test(trimmed)) return trimmed;
     const match = code.match(/(^|[^:\\])(\/\/|\/\*)/);
     return match ? code.slice(match.index + match[1].length) : null;
   }
