@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { addedCommentLinesInPatch, commentLines, syntaxesFor } from "./comment-detect.mjs";
 
@@ -72,13 +72,44 @@ function commentsInWorkingTree(projectDir) {
   return found;
 }
 
+function baselineFile(projectDir, sessionId) {
+  return join(projectDir, ".omi", `comment-baseline-${String(sessionId ?? "default").replace(/[^\w-]/g, "")}.json`);
+}
+
+function withoutBaseline(found, baseline) {
+  const remaining = new Map();
+  for (const entry of baseline) remaining.set(entry, (remaining.get(entry) ?? 0) + 1);
+  return found.filter((entry) => {
+    const count = remaining.get(entry) ?? 0;
+    if (count === 0) return true;
+    remaining.set(entry, count - 1);
+    return false;
+  });
+}
+
 const payload = readStdin();
 if (!payload) process.exit(0);
+const sessionProjectDir = process.env.CLAUDE_PROJECT_DIR ?? payload.cwd ?? process.cwd();
+
+if (payload.hook_event_name === "SessionStart") {
+  if (git(sessionProjectDir, ["rev-parse", "--git-dir"]) === null) process.exit(0);
+  mkdirSync(join(sessionProjectDir, ".omi"), { recursive: true });
+  const exclude = join(sessionProjectDir, ".git", "info", "exclude");
+  if (existsSync(exclude) && !readFileSync(exclude, "utf8").split("\n").includes(".omi/")) appendFileSync(exclude, "\n.omi/\n");
+  writeFileSync(baselineFile(sessionProjectDir, payload.session_id), JSON.stringify(commentsInWorkingTree(sessionProjectDir)));
+  process.exit(0);
+}
+
+if (payload.hook_event_name === "SessionEnd") {
+  rmSync(baselineFile(sessionProjectDir, payload.session_id), { force: true });
+  process.exit(0);
+}
 
 if (payload.hook_event_name === "Stop" || payload.hook_event_name === "SubagentStop") {
   if (payload.stop_hook_active) process.exit(0);
-  const projectDir = process.env.CLAUDE_PROJECT_DIR ?? payload.cwd ?? process.cwd();
-  const found = commentsInWorkingTree(projectDir);
+  const baselinePath = baselineFile(sessionProjectDir, payload.session_id);
+  const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, "utf8")) : [];
+  const found = withoutBaseline(commentsInWorkingTree(sessionProjectDir), baseline);
   if (found.length === 0) process.exit(0);
   process.stderr.write(
     `Omi no-comments: the uncommitted changes add ${found.length} comment line(s):\n` +

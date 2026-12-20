@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -144,4 +144,23 @@ test("does not mistake strings, urls, selectors or tool pragmas for comments", (
   assert.equal(write("s2.py", "x = compute()  # type: ignore[attr-defined]\ny = 1  # noqa: E501").code, 0);
   assert.equal(write("s2.ts", "const y = z as any; // eslint-disable-line").code, 0);
   assert.equal(write("s.sh", "#!/bin/sh\necho ${#arr[@]}").code, 0);
+});
+
+test("comments already uncommitted when the session started are not blamed on the agent", () => {
+  const dir = gitRepo();
+  writeFileSync(join(dir, "draft.py"), "# user's own draft note\nx = 1\n");
+  const start = spawnSync("node", [HOOK], {
+    input: JSON.stringify({ hook_event_name: "SessionStart", session_id: "s1", cwd: dir }),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8",
+  });
+  assert.equal(start.status, 0);
+  assert.equal(spawnSync("git", ["status", "--porcelain", ".omi"], { cwd: dir, encoding: "utf8" }).stdout, "");
+  assert.equal(stopHook(dir, { session_id: "s1" }).code, 0);
+  writeFileSync(join(dir, "agent.py"), "# agent comment\ny = 2\n");
+  const result = stopHook(dir, { session_id: "s1" });
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /agent\.py/);
+  assert.doesNotMatch(result.stderr, /draft\.py/);
+  spawnSync("node", [HOOK], { input: JSON.stringify({ hook_event_name: "SessionEnd", session_id: "s1", cwd: dir }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+  assert.equal(existsSync(join(dir, ".omi", "comment-baseline-s1.json")), false);
 });
