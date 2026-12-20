@@ -1,0 +1,19 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+}
+
+#add-button {
+  background-color: #6b7280;
+  color: #ffffff;
+  border: none;
+  padding: 0.5rem 1rem;
+}
+
+#task-list li.done {
+  text-decoration: line-through;
+}
+
+#error {
+  color: #b91c1c;
+}
