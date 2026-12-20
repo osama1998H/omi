@@ -22,3 +22,21 @@ Add ideas here. Each one gets a short verdict and the cheapest test that would p
 - Bench arm: H0 against H0 + auto-check, on the M, L and XL tracks.
 - Measure wall time, tool calls and tokens.
 - Keep it if both time and tokens drop and the hidden-test pass rate holds.
+
+## 2. Dynamic programming for the harness: solve each sub-problem once, reuse the answer
+
+**Idea:** treat agent work like dynamic programming. Store the answer to every sub-problem so no agent re-reads, re-explores or recomputes it.
+
+**Status:** not implemented.
+
+**Where it applies:**
+
+- **Exploration cache.** A scout's findings ("where X lives", "what the conventions are") are saved per project in `.omi/memo/`, keyed by the question and the git tree hash of the files involved. A later scout, or a later session, asking the same question gets the cached answer, until those files change.
+- **File summaries.** A one-paragraph summary per file is cached and keyed by the file's content hash. Agents read the summary first and open the full file only when they need it, which cuts tokens on big repos.
+- **Test results.** Test results are cached by the hash of the source and test files they touch. Re-running unchanged tests is skipped, which saves time in the integrate and fix loops.
+- **Plan reuse.** A finished roadmap is stored with its feature type, units and real timings. When a similar request comes in, the old roadmap is offered as a starting template. This also feeds `estimate`, the same way DP reuses solved sub-problems.
+- **Unit decomposition.** A feature is split into independent units, and each unit's result is stored. When a fix touches one unit, only that unit is re-run and re-reviewed. The other results are reused, much like memoized sub-solutions.
+
+**Risk:** stale answers. Every cache entry must be keyed by content hashes, never by time, and a miss must be cheap.
+
+**Cheapest test:** the exploration cache only. Run the same M and L features twice in one project, once with the cache and once without. Measure scout tokens and wall time on the second run.

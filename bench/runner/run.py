@@ -52,7 +52,7 @@ def junit_counts(path):
     for suite in suites:
         total += int(suite.get("tests", 0))
         failed += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
-    return total - failed, total
+    return max(0, total - failed), total
 
 
 def prepare_workdir(lang, workdir):
