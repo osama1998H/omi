@@ -1,0 +1,1 @@
+{"name": "B1", "label": "Omi v0, Opus main", "model": "claude-opus-5-5", "plugins": ["../plugin"]}

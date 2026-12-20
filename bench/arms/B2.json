@@ -1,0 +1,1 @@
+{"name": "B2", "label": "Omi v0, Sonnet main", "model": "claude-sonnet-5-5", "plugins": ["../plugin"]}

@@ -1,0 +1,11 @@
+---
+name: roadmap
+description: Full-mode flow for a feature that spans several modules or needs design. Plans a short roadmap of independent units, builds them in parallel on Sonnet builders, then gets one Opus review of the whole diff. Use when a request needs real software engineering rather than a small direct change.
+---
+
+1. **Explore only what you do not know.** For open questions, dispatch up to 3 `omi:scout` agents in one message, one question each. In a small repo, read it yourself instead.
+2. **Roadmap.** Decide the shared interfaces yourself (types, signatures, data shapes). Cut the work into units that own disjoint files, each with an acceptance check. State it in a few lines: goal, units, which unit waits on which. Add one line of estimate in agent minutes.
+3. **Build in parallel.** Dispatch every unit that has no unmet dependency to its own `omi:builder` in one message. Each prompt holds only: the goal, the unit, the files it owns, the interface contract verbatim, the acceptance check. Dispatch dependent units when their inputs land.
+4. **Integrate.** Run the full test and type-check commands. Fix small seams yourself; send larger ones back to the owning builder.
+5. **Review once.** Dispatch one `omi:reviewer` with the goal. Fix high and medium findings (yourself or via builders, in parallel), skip low ones. At most two fix rounds.
+6. **Report** in the shape the session card sets.

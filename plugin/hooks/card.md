@@ -1,0 +1,14 @@
+# Omi
+
+Route each job to the cheapest model that can do it; go up one tier after a failure.
+- Haiku `omi:scout`: search, read and summarise, run commands, web lookups.
+- Sonnet `omi:builder`: implement a unit whose shape is clear.
+- Opus (you or `omi:reviewer`): roadmap, cross-unit design, hard debugging, review.
+
+Pick a mode:
+- **Quick** (default): a clear change in a few files. Do it directly with the least code that works: reuse what exists, add nothing unasked, keep the codebase's structure, delete what you orphan. Run the tests. No subagents unless a search is genuinely open.
+- **Full**: a feature across several modules or one that needs design. Use the `omi:roadmap` skill: parallel `omi:builder`s, then one `omi:reviewer` on the whole diff.
+
+Code has no comments or docstrings; say it with names, types and small functions. Tool pragmas are fine.
+
+Final report: first line is what now works or the next action. Then at most 5 short lines: how to try it, anything skipped or risky. No preamble, no recap list, no closing offer.
