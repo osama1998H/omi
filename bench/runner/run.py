@@ -1,7 +1,6 @@
 import argparse
 import concurrent.futures
 import json
-import re
 import shutil
 import subprocess
 import threading
@@ -29,14 +28,12 @@ LANGS = {
         "hidden": ["pytest", "-q", "tests/hidden", "--junitxml=.hidden-results.xml"],
         "typecheck": None,
         "source_suffixes": (".py",),
-        "comment": re.compile(r"^\s*#(?!!)"),
     },
     "ts-web": {
         "visible": ["bunx", "vitest", "run", "--exclude", "tests/hidden/**"],
         "hidden": ["bunx", "vitest", "run", "tests/hidden", "--reporter=junit", "--outputFile=.hidden-results.xml"],
         "typecheck": ["bunx", "tsc", "--noEmit"],
         "source_suffixes": (".ts", ".html", ".css"),
-        "comment": re.compile(r"^\s*(//|/\*|\*(?!\*)|<!--)"),
     },
 }
 
@@ -69,7 +66,10 @@ def prepare_workdir(lang, workdir):
 
 def parse_stream(path):
     summary = {"cost_usd": 0.0, "turns": 0, "tool_calls": 0, "subagent_tool_calls": 0, "agents": [],
-               "model_usage": {}, "peak_main_context": 0, "report_chars": 0, "result_events": 0, "is_error": False}
+               "model_usage": {}, "peak_main_context": 0, "report_chars": 0, "result_events": 0, "is_error": False,
+               "result_subtypes": [], "subagent_spans": []}
+    task_starts = {}
+    task_types = {}
     final_text = ""
     for line in path.read_text().splitlines():
         try:
@@ -94,8 +94,19 @@ def parse_stream(path):
                 usage = message.get("usage", {})
                 context = sum(usage.get(key, 0) or 0 for key in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
                 summary["peak_main_context"] = max(summary["peak_main_context"], context)
+        elif kind == "system" and event.get("subtype") in ("task_started", "background_tasks_changed", "task_updated"):
+            if event.get("subtype") == "task_started":
+                task_types[event.get("task_id")] = event.get("subagent_type")
+            for task in event.get("tasks") or []:
+                if task.get("task_id") and task.get("start_time"):
+                    task_starts.setdefault(task["task_id"], task["start_time"])
+                    task_types.setdefault(task["task_id"], task.get("subagent_type"))
+            patch = event.get("patch") or {}
+            if event.get("subtype") == "task_updated" and patch.get("end_time") and event.get("task_id") in task_starts:
+                summary["subagent_spans"].append({"type": task_types.get(event["task_id"]), "start": task_starts[event["task_id"]], "end": patch["end_time"]})
         elif kind == "result":
             summary["result_events"] += 1
+            summary["result_subtypes"].append(event.get("subtype"))
             summary["turns"] += event.get("num_turns") or 0
             summary["cost_usd"] = max(summary["cost_usd"], event.get("total_cost_usd") or 0)
             summary["model_usage"] = {
@@ -105,6 +116,11 @@ def parse_stream(path):
             summary["is_error"] = summary["is_error"] or bool(event.get("is_error"))
             if event.get("result"):
                 final_text = event["result"]
+    spans = summary["subagent_spans"]
+    summary["subagent_seconds"] = round(sum(span["end"] - span["start"] for span in spans) / 1000, 1)
+    summary["max_parallel_subagents"] = max(
+        (sum(1 for other in spans if other["start"] <= span["start"] < other["end"]) for span in spans), default=0)
+    summary["budget_stop"] = any("budget" in (subtype or "") for subtype in summary["result_subtypes"])
     summary["report_chars"] = len(final_text)
     summary["final_report"] = final_text[:2000]
     return summary
@@ -121,17 +137,14 @@ def diff_stats(lang, workdir):
         if len(parts) == 3 and parts[0].isdigit() and parts[2].endswith(spec["source_suffixes"]) and not parts[2].startswith("tests/"):
             added += int(parts[0])
             removed += int(parts[1])
-    comment_lines = 0
-    current_file = ""
-    for line in patch.splitlines():
-        if line.startswith("+++ "):
-            current_file = line[6:] if line.startswith("+++ b/") else ""
-            continue
-        if line.startswith("+") and current_file.endswith(spec["source_suffixes"]) and not current_file.startswith("tests/"):
-            if spec["comment"].match(line[1:]):
-                comment_lines += 1
+    detector = BENCH.parent / "plugin" / "hooks" / "comment-detect.mjs"
+    _, detected = sh(["node", str(detector), str(workdir), ".", ":(exclude)tests"], workdir)
+    try:
+        comment_lines = json.loads(detected.strip().splitlines()[-1])["count"]
+    except (json.JSONDecodeError, IndexError, KeyError):
+        comment_lines = None
     return {"src_lines_added": added, "src_lines_removed": removed, "comment_lines_added": comment_lines,
-            "comment_density": round(comment_lines / added, 4) if added else 0.0, "patch": patch}
+            "comment_density": round(comment_lines / added, 4) if added and comment_lines is not None else 0.0, "patch": patch}
 
 
 def grade(lang, track, workdir):

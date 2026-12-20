@@ -82,3 +82,12 @@
 6. **No arm used subagents on these task sizes.** Parallel building can only pay off on L and XL.
 
 These results come from one run per cell, so they are noisy. Treat them as directional only.
+
+## Corrections and follow-ups (same day)
+
+- **What the plugin arms really were:** Superpowers (A2) and Ponytail (A3) both loaded and injected their SessionStart instructions, about 3.6k and 3.0k characters. Neither called any of its skills. On these tasks A2 was "Opus + Superpowers' startup instructions", not its full brainstorm, plan and subagent workflow. The 1–2 s gaps between arms come from one run each at concurrency 3, so they are not significant.
+- **Comment counts:** recounted with the shared detector (`plugin/hooks/comment-detect.mjs`), which also catches trailing comments and docstrings. The comment lines added are A0 3, A1 0, A2 3, A3 5.
+- **Omi hooks end to end** (arm H0 = Opus + Omi hooks only, M track):
+  - python M: 7/7 hidden tests, **0** comment lines, 30 s, $0.19.
+  - ts-web M: 8/8 hidden tests, **0** comment lines, 46 s, $0.25.
+  - Compared with A0 on the same tasks (2 comment lines, 37 s and 52 s), the hook removed every comment without slowing the run down.

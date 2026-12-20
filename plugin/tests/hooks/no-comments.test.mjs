@@ -128,3 +128,20 @@ test("stop hook ignores comments that were already committed", () => {
   writeFileSync(join(dir, "old.py"), "# legacy\nx = 2\n");
   assert.equal(stopHook(dir).code, 0);
 });
+
+test("blocks trailing comments and python docstrings", () => {
+  assert.equal(write("trail.py", "x = 1  # why").code, 2);
+  assert.equal(write("trail.ts", "const x = 1; // why").code, 2);
+  assert.equal(write("trail.go", "x := 1 /* why */").code, 2);
+  assert.equal(write("doc.py", 'def f():\n    """Explain f."""\n    return 1').code, 2);
+  assert.equal(write("doc2.py", "def f():\n    '''Explain f.'''\n    return 1").code, 2);
+});
+
+test("does not mistake strings, urls, selectors or tool pragmas for comments", () => {
+  assert.equal(write("s.py", 'tag = "#work"\nurl = "http://x.io/#a"\nquery = """\nselect 1\n"""').code, 0);
+  assert.equal(write("s.ts", 'const url = "https://x.io//a"; const re = "a//b";\nconst t = `#${id}`;').code, 0);
+  assert.equal(write("s.css", "#tag-filter { width: 10rem; }\n.tag { margin: 0 4px; }").code, 0);
+  assert.equal(write("s2.py", "x = compute()  # type: ignore[attr-defined]\ny = 1  # noqa: E501").code, 0);
+  assert.equal(write("s2.ts", "const y = z as any; // eslint-disable-line").code, 0);
+  assert.equal(write("s.sh", "#!/bin/sh\necho ${#arr[@]}").code, 0);
+});

@@ -1,36 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
-
-const HASH = /^\s*#(?!!)/;
-const SLASH = /^\s*(\/\/|\/\*|\*(?![*/])|\*\/)/;
-const DASH = /^\s*--(?!-)/;
-const MARKUP = /^\s*<!--/;
-const CSS = /^\s*(\/\*|\*(?![*/])|\*\/)/;
-
-const SYNTAX_BY_EXTENSION = {
-  ".py": [HASH], ".rb": [HASH], ".sh": [HASH], ".bash": [HASH], ".zsh": [HASH], ".yaml": [HASH], ".yml": [HASH],
-  ".toml": [HASH], ".r": [HASH], ".pl": [HASH], ".ps1": [HASH], ".tf": [HASH, SLASH],
-  ".ts": [SLASH], ".tsx": [SLASH], ".js": [SLASH], ".jsx": [SLASH], ".mjs": [SLASH], ".cjs": [SLASH],
-  ".go": [SLASH], ".rs": [SLASH], ".java": [SLASH], ".kt": [SLASH], ".kts": [SLASH], ".cs": [SLASH],
-  ".c": [SLASH], ".h": [SLASH], ".cc": [SLASH], ".cpp": [SLASH], ".hpp": [SLASH], ".swift": [SLASH],
-  ".dart": [SLASH], ".php": [SLASH, HASH], ".scala": [SLASH], ".gd": [HASH],
-  ".css": [CSS], ".scss": [SLASH], ".less": [SLASH],
-  ".html": [MARKUP], ".xml": [MARKUP], ".vue": [MARKUP, SLASH], ".svelte": [MARKUP, SLASH], ".md": [],
-  ".sql": [DASH], ".lua": [DASH], ".hs": [DASH],
-};
-
-const ALLOWED_PRAGMAS = [
-  /^\s*#\s*(type:|noqa|pragma|pylint:|fmt:|mypy:|pyright:|ruff:|isort:|-\*-|shellcheck|nosec)/,
-  /^\s*#\s*(region|endregion|nullable|if|else|elif|endif|define|undef|warning|error|line)\b/,
-  /^\s*\/\/\s*(@ts-|eslint-|prettier-ignore|biome-ignore|deno-lint|tslint:|istanbul|c8 |v8 |jshint|nolint|lint:|swiftlint:|NOLINT|clang-format|#region|#endregion)/,
-  /^\s*\/\/(go:|\s*\+build|line )/,
-  /^\s*\/\/\/\s*<reference/,
-  /^\s*\/\*\s*(eslint|istanbul|c8|webpackChunkName|@vite-ignore|prettier-ignore|biome-ignore)/,
-  /^\s*<!--\s*(prettier-ignore|markdownlint|htmlhint)/,
-  /^\s*--\s*(luacheck|selene|noqa)/,
-  /SPDX-License-Identifier|Copyright \(c\)|Licensed under/i,
-];
+import { join, relative } from "node:path";
+import { addedCommentLinesInPatch, commentLines, syntaxesFor } from "./comment-detect.mjs";
 
 const DEFAULT_IGNORES = [
   /(^|\/)(node_modules|vendor|third_party|dist|build|out|target|bin|obj|\.git|\.venv|venv|__pycache__|generated|gen)\//,
@@ -56,14 +27,6 @@ function projectIgnores(projectDir) {
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"))
     .map((glob) => new RegExp("^" + glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*") + "$"));
-}
-
-function commentLines(text, syntaxes) {
-  return text
-    .split("\n")
-    .filter((line) => syntaxes.some((syntax) => syntax.test(line)))
-    .filter((line) => !ALLOWED_PRAGMAS.some((pragma) => pragma.test(line)))
-    .map((line) => line.trim());
 }
 
 function addedComments(before, after, syntaxes) {
@@ -99,22 +62,11 @@ function git(projectDir, args) {
 
 function commentsInWorkingTree(projectDir) {
   const patch = git(projectDir, ["diff", "HEAD", "-U0", "--no-color", "--no-ext-diff"]) ?? "";
-  const found = [];
-  let currentFile = "";
-  for (const line of patch.split("\n")) {
-    if (line.startsWith("+++ ")) {
-      currentFile = line.startsWith("+++ b/") ? line.slice(6) : "";
-      continue;
-    }
-    if (!currentFile || !line.startsWith("+") || line.startsWith("+++")) continue;
-    const syntaxes = SYNTAX_BY_EXTENSION[extname(currentFile).toLowerCase()];
-    if (!syntaxes?.length || isIgnored(projectDir, currentFile)) continue;
-    if (commentLines(line.slice(1), syntaxes).length) found.push(`${currentFile}: ${line.slice(1).trim()}`);
-  }
+  const found = addedCommentLinesInPatch(patch, (file) => isIgnored(projectDir, file)).map(({ file, line }) => `${file}: ${line}`);
   const untracked = git(projectDir, ["ls-files", "--others", "--exclude-standard"]) ?? "";
   for (const file of untracked.split("\n").filter(Boolean)) {
-    const syntaxes = SYNTAX_BY_EXTENSION[extname(file).toLowerCase()];
-    if (!syntaxes?.length || isIgnored(projectDir, file)) continue;
+    const syntaxes = syntaxesFor(file);
+    if (!syntaxes.length || isIgnored(projectDir, file)) continue;
     for (const line of commentLines(readFileSync(join(projectDir, file), "utf8"), syntaxes)) found.push(`${file}: ${line}`);
   }
   return found;
@@ -139,8 +91,8 @@ if (payload.hook_event_name === "Stop" || payload.hook_event_name === "SubagentS
 const input = payload.tool_input ?? {};
 const filePath = input.file_path ?? input.path;
 if (!filePath) process.exit(0);
-const syntaxes = SYNTAX_BY_EXTENSION[extname(filePath).toLowerCase()];
-if (!syntaxes || syntaxes.length === 0) process.exit(0);
+const syntaxes = syntaxesFor(filePath);
+if (syntaxes.length === 0) process.exit(0);
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? payload.cwd ?? process.cwd();
 const relativePath = relative(projectDir, filePath).split("\\").join("/");
 if (isIgnored(projectDir, relativePath)) process.exit(0);

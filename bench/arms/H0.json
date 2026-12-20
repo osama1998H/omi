@@ -1,0 +1,1 @@
+{"name": "H0", "label": "Opus + Omi hooks only", "model": "claude-opus-5-5", "plugins": ["../plugin"]}
