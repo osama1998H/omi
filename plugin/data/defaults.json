@@ -1,0 +1,6 @@
+{
+  "source": "Omi bench stage 1 (single runs, Opus, python + ts-web); L, XL and agentSeconds are provisional until the L/XL and Omi arm runs. Replaced by a project's own .omi/timings.jsonl once it has 5+ turns.",
+  "turnSeconds": {"quick": 12, "S": 20, "M": 44, "L": 120, "XL": 300},
+  "agentSeconds": {"scout": 20, "builder": 90, "reviewer": 60},
+  "fixRoundFactor": 0.5
+}

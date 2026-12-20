@@ -1,0 +1,13 @@
+Omi
+Copyright (c) 2026 Omi contributors. MIT License.
+
+Omi adapts ideas and wording from these MIT-licensed projects:
+
+- Superpowers, Copyright (c) 2025 Jesse Vincent. https://github.com/obra/superpowers
+  Subagent-driven development, model tiers per role, review before merge.
+- Ponytail, Copyright (c) 2026 DietrichGebert. https://github.com/DietrichGebert/ponytail
+  The "smallest complete change" method used by omi:builder and quick mode.
+- pstack, Copyright (c) 2026 Lauren Tan. https://github.com/cursor/plugins
+  The reframe method (omi:reframe), per-role model configuration.
+- i-have-adhd, Copyright (c) 2026 Ayoub Ghriss. https://github.com/ayghri/i-have-adhd
+  The short final-report shape in the session card.

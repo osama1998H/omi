@@ -1,6 +1,7 @@
 import argparse
 import concurrent.futures
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -203,7 +204,8 @@ def run_cell(arm, lang, track, run_index, out_dir, work_root, budget, per_run_us
     timed_out = False
     with stream_path.open("w") as stream, (out_dir / f"{cell_id}.stderr").open("w") as stderr:
         try:
-            subprocess.run(command, cwd=workdir, stdout=stream, stderr=stderr, stdin=subprocess.DEVNULL, timeout=timeout_s)
+            subprocess.run(command, cwd=workdir, stdout=stream, stderr=stderr, stdin=subprocess.DEVNULL, timeout=timeout_s,
+                           env={**os.environ, "OMI_SKIP_OVERLAP_CHECK": "1"})
         except subprocess.TimeoutExpired:
             timed_out = True
     wall_s = round(time.time() - started, 1)

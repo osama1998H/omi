@@ -1,0 +1,47 @@
+{
+  "python": {
+    "detect": ["pyproject.toml", "setup.py", "requirements.txt"],
+    "test": "pytest -q",
+    "typecheck": null,
+    "deadcode": [
+      {"tool": "ruff", "command": "ruff check --select F401,F811,F841 --output-format concise {files}", "install": "uv tool install ruff"},
+      {"tool": "vulture", "command": "vulture --min-confidence 80 {files}", "install": "uv tool install vulture"}
+    ]
+  },
+  "typescript": {
+    "detect": ["tsconfig.json"],
+    "test": "npx vitest run",
+    "typecheck": "npx tsc --noEmit",
+    "deadcode": [
+      {"tool": "tsc", "command": "npx tsc --noEmit --noUnusedLocals --noUnusedParameters", "install": null},
+      {"tool": "knip", "command": "npx knip --no-progress", "install": "npm i -D knip"}
+    ]
+  },
+  "rust": {
+    "detect": ["Cargo.toml"],
+    "test": "cargo test -q",
+    "typecheck": "cargo check -q",
+    "deadcode": [
+      {"tool": "clippy", "command": "cargo clippy -q -- -W dead_code -W unused", "install": "rustup component add clippy"},
+      {"tool": "cargo-machete", "command": "cargo machete", "install": "cargo install cargo-machete"}
+    ]
+  },
+  "go": {
+    "detect": ["go.mod"],
+    "test": "go test ./...",
+    "typecheck": "go vet ./...",
+    "deadcode": [
+      {"tool": "staticcheck", "command": "staticcheck -checks U1000 ./...", "install": "go install honnef.co/go/tools/cmd/staticcheck@latest"},
+      {"tool": "deadcode", "command": "deadcode ./...", "install": "go install golang.org/x/tools/cmd/deadcode@latest"}
+    ]
+  },
+  "dotnet": {
+    "detect": ["*.csproj", "*.sln"],
+    "test": "dotnet test --nologo -v q",
+    "typecheck": "dotnet build --nologo -v q",
+    "deadcode": [
+      {"tool": "dotnet-build", "command": "dotnet build --nologo -v q -warnaserror:IDE0051,IDE0052,IDE0060,CS0168,CS0219 -p:EnforceCodeStyleInBuild=true", "install": null}
+    ]
+  },
+  "noCommentsIgnore": ["**/migrations/**", "**/generated/**", "**/vendor/**", "**/*.min.*", "**/*.d.ts"]
+}

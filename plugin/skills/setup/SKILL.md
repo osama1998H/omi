@@ -1,0 +1,14 @@
+---
+name: setup
+description: Configure Omi for this project: permission mode, an allowlist for the project's own test/build/lint commands, Omi's local data folder, and QA prerequisites. Use for /omi:setup or when the user asks to set Omi up for a project.
+---
+
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/hooks/toolchain.mjs"` to learn the languages and commands.
+2. Draft the change to `.claude/settings.json` (create it if missing; never touch other keys):
+   - `permissions.defaultMode`: `auto` (recommended), or what the user prefers.
+   - `permissions.allow`: `Bash(<command>:*)` for each test, type-check and dead-code command found.
+   - `permissions.deny`: `Bash(git push --force:*)`, `Bash(rm -rf /:*)`, and anything the user names.
+3. Show the user the exact diff and ask before writing it. Write only after a yes.
+4. Make sure `.omi/` is listed in `.git/info/exclude` (the timing hook also does this).
+5. If the project has a UI: for web pages, check that Claude in Chrome is connected; for desktop or Android apps, run `cua-driver permissions status`. Report what is missing. Never grant permissions on the user's behalf.
+6. Offer to install missing dead-code detectors.
