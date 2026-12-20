@@ -23,6 +23,6 @@ function enabledPlugins() {
 let card = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "card.md"), "utf8");
 const overlap = process.env.OMI_SKIP_OVERLAP_CHECK ? [] : OVERLAPPING.filter((name) => enabledPlugins().has(name));
 if (overlap.length) {
-  card += `\nNote: ${overlap.join(", ")} ${overlap.length > 1 ? "are" : "is"} also enabled and gives overlapping instructions. Where they conflict, follow Omi; tell the user once that disabling ${overlap.join(", ")} avoids the clash.\n`;
+  card += `\nNote: ${overlap.join(", ")} ${overlap.length > 1 ? "are" : "is"} also enabled, with overlapping instructions. Where they conflict, follow Omi; tell the user once that disabling ${overlap.join(", ")} avoids the clash.\n`;
 }
 process.stdout.write(card);
