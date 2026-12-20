@@ -1,0 +1,6 @@
+{
+  "name": "omi",
+  "version": "0.0.1",
+  "description": "Lean, parallel, model-routing harness for Claude Code: Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
+  "license": "MIT"
+}

@@ -1,0 +1,130 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const HOOK = new URL("../../hooks/no-comments.mjs", import.meta.url).pathname;
+const project = mkdtempSync(join(tmpdir(), "omi-nc-"));
+
+function run(toolName, toolInput) {
+  const result = spawnSync("node", [HOOK], {
+    input: JSON.stringify({ tool_name: toolName, tool_input: toolInput, cwd: project }),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: project },
+    encoding: "utf8",
+  });
+  return { code: result.status, stderr: result.stderr };
+}
+
+const edit = (file, oldString, newString) => run("Edit", { file_path: join(project, file), old_string: oldString, new_string: newString });
+const write = (file, content) => run("Write", { file_path: join(project, file), content });
+
+test("blocks a new python comment", () => {
+  const result = edit("app.py", "x = 1", "# set x\nx = 1");
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /# set x/);
+});
+
+test("blocks typescript line, block and jsdoc comments", () => {
+  assert.equal(write("a.ts", "// hi\nconst a = 1;").code, 2);
+  assert.equal(write("b.ts", "/* hi */\nconst b = 1;").code, 2);
+  assert.equal(write("c.ts", "/**\n * Docs\n */\nexport const c = 1;").code, 2);
+});
+
+test("blocks comments in go, rust, csharp, css and html", () => {
+  assert.equal(write("main.go", "package main\n// note\nfunc main() {}").code, 2);
+  assert.equal(write("lib.rs", "/// docs\npub fn f() {}").code, 2);
+  assert.equal(write("Program.cs", "// note\nclass P {}").code, 2);
+  assert.equal(write("styles.css", "/* theme */\nbody { color: red; }").code, 2);
+  assert.equal(write("index.html", "<!-- nav -->\n<nav></nav>").code, 2);
+});
+
+test("allows code without comments, including hash colours and urls", () => {
+  assert.equal(write("ok.ts", 'const url = "https://example.com";\nconst colour = "#fff";').code, 0);
+  assert.equal(write("ok.css", "#add-button { background: #2563eb; }").code, 0);
+  assert.equal(edit("ok.py", "x = 1", "x = 2").code, 0);
+});
+
+test("allows tool pragmas, shebangs and license headers", () => {
+  assert.equal(write("p.py", "#!/usr/bin/env python3\nimport os  \nx = 1  # type: ignore").code, 0);
+  assert.equal(write("q.py", "# type: ignore\nx = 1").code, 0);
+  assert.equal(write("r.ts", "// @ts-expect-error\nconst r: number = 'x';").code, 0);
+  assert.equal(write("s.go", "//go:build linux\npackage s").code, 0);
+  assert.equal(write("t.ts", "// SPDX-License-Identifier: MIT\nexport {};").code, 0);
+  assert.equal(write("u.ts", "// eslint-disable-next-line no-console\nconsole.log(1);").code, 0);
+});
+
+test("does not flag comments that already existed in the replaced text", () => {
+  assert.equal(edit("keep.py", "# old\nx = 1", "# old\nx = 2").code, 0);
+});
+
+test("skips generated, vendored, lock and migration paths", () => {
+  assert.equal(write("node_modules/pkg/index.js", "// vendored").code, 0);
+  assert.equal(write("db/migrations/0001_init.py", "# auto").code, 0);
+  assert.equal(write("dist/app.min.js", "/* min */").code, 0);
+  assert.equal(write("types/global.d.ts", "// decl").code, 0);
+});
+
+test("honours .omi/no-comments-ignore", () => {
+  mkdirSync(join(project, ".omi"), { recursive: true });
+  writeFileSync(join(project, ".omi", "no-comments-ignore"), "docs/**\nscripts/*.sh\n");
+  assert.equal(write("docs/guide/example.py", "# shown in docs").code, 0);
+  assert.equal(write("scripts/setup.sh", "# setup").code, 0);
+  assert.equal(write("src/setup.sh", "# setup").code, 2);
+});
+
+test("ignores unknown file types and bad input", () => {
+  assert.equal(write("notes.txt", "# heading").code, 0);
+  assert.equal(spawnSync("node", [HOOK], { input: "not json", encoding: "utf8" }).status, 0);
+});
+
+test("MultiEdit counts every edit", () => {
+  const result = run("MultiEdit", {
+    file_path: join(project, "multi.py"),
+    edits: [{ old_string: "a = 1", new_string: "a = 2" }, { old_string: "b = 1", new_string: "# why\nb = 2" }],
+  });
+  assert.equal(result.code, 2);
+});
+
+function stopHook(projectDir, extra = {}) {
+  const result = spawnSync("node", [HOOK], {
+    input: JSON.stringify({ hook_event_name: "Stop", cwd: projectDir, ...extra }),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
+    encoding: "utf8",
+  });
+  return { code: result.status, stderr: result.stderr };
+}
+
+function gitRepo() {
+  const dir = mkdtempSync(join(tmpdir(), "omi-stop-"));
+  for (const args of [["init", "-q"], ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "seed"]]) {
+    spawnSync("git", args, { cwd: dir });
+  }
+  return dir;
+}
+
+test("stop hook catches comments written outside Edit/Write, e.g. by a shell redirect", () => {
+  const dir = gitRepo();
+  writeFileSync(join(dir, "calc.py"), "# adds two numbers\ndef add(a, b):\n    return a + b\n");
+  const result = stopHook(dir);
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /calc\.py: # adds two numbers/);
+});
+
+test("stop hook passes clean changes and never loops", () => {
+  const dir = gitRepo();
+  writeFileSync(join(dir, "calc.py"), "def add(a, b):\n    return a + b\n");
+  assert.equal(stopHook(dir).code, 0);
+  writeFileSync(join(dir, "other.py"), "# note\n");
+  assert.equal(stopHook(dir, { stop_hook_active: true }).code, 0);
+});
+
+test("stop hook ignores comments that were already committed", () => {
+  const dir = gitRepo();
+  writeFileSync(join(dir, "old.py"), "# legacy\nx = 1\n");
+  spawnSync("git", ["add", "-A"], { cwd: dir });
+  spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "old"], { cwd: dir });
+  writeFileSync(join(dir, "old.py"), "# legacy\nx = 2\n");
+  assert.equal(stopHook(dir).code, 0);
+});
