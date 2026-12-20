@@ -307,3 +307,11 @@ Setups are ranked by **speed, then tokens, then quality**, with low context use.
 5. **No-comments exclusions.**
    - The hook skips generated, vendored, lock and migration files, plus paths listed in `.omi/no-comments-ignore`.
    - The default patterns live in `data/toolchains.json`.
+
+## Amendment: which QA driver for which target (agreed 2026-12-21)
+
+- **Browser QA:** use **Claude in Chrome** (`mcp__claude-in-chrome__*`), working in a new tab.
+  - **Fallback:** cua-driver with a driver-owned isolated browser (`browser_prepare` with `allow_launch=true`, `isolated_new`). Use it when the extension is not installed or not reachable from a headless run.
+  - The spike showed this fallback works: 8 calls, 19 s, and no consent needed.
+- **Desktop and Android QA:** use **cua-driver**.
+- **Before step 3:** spike whether Claude in Chrome can be reached from a headless `claude -p` run. If not, the benchmark's QA track uses the cua-driver browser path, and Claude in Chrome is for interactive sessions only.
