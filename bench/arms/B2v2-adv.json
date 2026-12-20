@@ -1,0 +1,1 @@
+{"name": "B2v2-adv", "label": "Omi 0.0.3, Sonnet main, Opus advisor", "model": "claude-sonnet-5-5", "plugins": ["../plugin"], "advisor": "claude-opus-5-5"}

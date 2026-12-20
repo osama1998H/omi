@@ -260,6 +260,8 @@ def run_cell(arm, lang, track, run_index, out_dir, work_root, budget, per_run_us
                "--permission-mode", arm.get("permission_mode", "acceptEdits"), "--allowedTools", *ALLOWED_TOOLS]
     for plugin in arm.get("plugins", []):
         command += ["--plugin-dir", str(plugin_variant(plugin, arm.get("agent_models", {}), work_root))]
+    if arm.get("advisor"):
+        command += ["--advisor", arm["advisor"]]
     if arm.get("effort"):
         command += ["--effort", arm["effort"]]
     stream_path = out_dir / f"{cell_id}.jsonl"

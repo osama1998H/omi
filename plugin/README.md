@@ -17,7 +17,7 @@ A lean harness for Claude Code. It routes each job to the model that fits it, an
 
 It is then active in every project. To set up a project, run `/omi:setup`. It covers the model, permission mode, allowlist and QA checks.
 
-The recommended model is `opusplan`: Opus in plan mode, Sonnet while executing, with `omi:reviewer` on Opus. In Omi's benchmark, Sonnet as the main model passed every hidden test at less than half of Opus's time and cost. With Omi it was the fastest setup tested and added zero comments.
+The recommended model is `opusplan` (Opus in plan mode, Sonnet while executing), with Opus as the advisor (`advisorModel`) and `omi:reviewer` on Opus. In Omi's benchmark, Sonnet as the main model passed every hidden test at less than half of Opus's time and cost. With Omi it was the fastest setup tested and added zero comments.
 
 ## What it does
 

@@ -11,6 +11,7 @@ All amounts stay integers in the minor unit of their currency (cents for USD, ye
 - `class UnknownCurrencyError(ShopError, KeyError)`, where `ShopError` comes from `shop.errors`. Every case below that says "unknown currency" or "missing rate" raises this error.
 - `exponent(code: str) -> int` returns the number of minor-unit digits. It raises `UnknownCurrencyError` for an unknown code.
 - `format_amount(amount: int, code: str) -> str` formats a minor-unit amount with exactly `exponent(code)` decimals, using `.` as the separator, with no grouping and no currency code. A negative amount gets a leading `-`. Examples: `(1234, "USD") -> "12.34"`, `(-5, "EUR") -> "-0.05"`, `(1500, "JPY") -> "1500"`, `(1234, "KWD") -> "1.234"`.
+- `format_amount` and `parse_amount` raise `UnknownCurrencyError` for an unknown code.
 - `parse_amount(text: str, code: str) -> int` is the inverse. Fewer decimals than the exponent are padded (`("12.3", "USD") -> 1230`, `("7", "KWD") -> 7000`). More decimals than the exponent raise `ValueError` (this includes any decimals for JPY). Text that is not a number also raises `ValueError`. Surrounding whitespace and a leading `-` are allowed.
 - A rate is a `decimal.Decimal`: the number of major units of a currency that equal one US dollar. For example, `EUR` at `Decimal("0.9")` means 1 USD = 0.9 EUR, and `JPY` at `Decimal("150")` means 1 USD = 150 JPY.
 - `to_base(amount: int, code: str, rate: Decimal) -> int` converts a minor-unit amount in `code` to USD cents at `rate`.
