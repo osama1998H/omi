@@ -1,7 +1,6 @@
 ---
 name: reframe
-description: Turn an informal description of what the user wants to build into the expert vocabulary for it, then into an execution-ready prompt. Use for /omi:reframe.
-disable-model-invocation: true
+description: Turn a vague or informal request into the expert vocabulary for it and an execution-ready prompt. Use for /omi:reframe, and on your own when a build request is too vague to act on well (unclear goal, missing constraints, several plausible meanings).
 ---
 
 Start from the user's own words, files and code, not a summary.
@@ -14,4 +13,6 @@ If the description could name more than one problem, list the two or three it co
 4. Rewrite the description with the new terms.
 5. End with one fenced **execution-ready prompt**: Goal; Context (versions, files, constraints, each assumption marked); Requirements (numbered, testable); Approach; Acceptance checks; Out of scope; Open questions (only those that change what gets built). Unknown values become placeholders like `<target latency>`, never invented numbers.
 
-Open every link and confirm it uses the term that way; cut any you cannot confirm. Produce the prompt only; do not start the task.
+Open every link and confirm it uses the term that way; cut any you cannot confirm. When the user typed /omi:reframe: show all of the above and stop; do not start the task.
+
+When you invoked this yourself on a vague request: do steps 1–4 briefly in your head, skip the link checks, show only the execution-ready prompt, then carry on with the task using it (in quick or full mode as the card says). Ask the user only the open questions that block the work.

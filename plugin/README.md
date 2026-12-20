@@ -15,10 +15,13 @@ A lean harness for Claude Code. It routes each job to the model that fits it, an
 /plugin install omi@omi
 ```
 
-It is then active in every project. To set up a project (permission mode, allowlist, QA checks), run `/omi:setup`.
+It is then active in every project. To set up a project, run `/omi:setup`. It covers the model, permission mode, allowlist and QA checks.
+
+The recommended model is `opusplan`: Opus in plan mode, Sonnet while executing, with `omi:reviewer` on Opus. In Omi's benchmark, Sonnet as the main model passed every hidden test at less than half of Opus's time and cost. With Omi it was the fastest setup tested and added zero comments.
 
 ## What it does
 
+- **Vague requests** are reframed into a precise prompt first (`omi:reframe`), automatically.
 - **Quick mode** (default): small clear changes are done directly with the least code that works.
 - **Full mode** (`omi:roadmap`): Omi plans independent units with disjoint files, builds them in parallel, integrates them, and gets one fresh-context Opus review of the whole diff.
 - **No comments:** a hook blocks code comments and docstrings as they are written, and again before Claude finishes. Tool pragmas and licence headers are allowed. To skip paths, list them in `.omi/no-comments-ignore`.

@@ -5,6 +5,8 @@ Route each job to the cheapest model that can do it; go up one tier after a fail
 - Sonnet `omi:builder`: implement a unit whose shape is clear.
 - Opus (you or `omi:reviewer`): roadmap, cross-unit design, hard debugging, review.
 
+If a build request is too vague to act on well, run `omi:reframe` first and work from its prompt.
+
 Pick a mode:
 - **Quick** (default): a clear change in a few files. Do it directly with the least code that works: reuse what exists, add nothing unasked, keep the codebase's structure, delete what you orphan. Run the tests. No subagents unless a search is genuinely open.
 - **Full**: a feature across several modules or one that needs design. Use the `omi:roadmap` skill: parallel `omi:builder`s, then one `omi:reviewer` on the whole diff.
