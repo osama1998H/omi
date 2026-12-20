@@ -39,6 +39,29 @@ LANGS = {
 }
 
 
+def script_lang(lang):
+    directory = BENCH / "lang" / lang
+    if not (directory / "hidden.sh").exists():
+        return None
+    lines = (directory / "suffixes.txt").read_text().splitlines()
+    rules = {"suffixes": tuple(lines[0].split()), "exclude": (), "include": ""}
+    for line in lines[1:]:
+        key, _, value = line.partition(":")
+        if key.strip() == "exclude":
+            rules["exclude"] = tuple(value.split())
+        if key.strip() == "include":
+            rules["include"] = value.strip()
+    return {"dir": directory, **rules}
+
+
+def is_product_file(lang, path):
+    scripted = script_lang(lang)
+    if scripted:
+        return (path.endswith(scripted["suffixes"]) and not path.endswith(scripted["exclude"])
+                and path.startswith(scripted["include"]) and not path.startswith("tests/"))
+    return path.endswith(LANGS[lang]["source_suffixes"]) and not path.startswith("tests/")
+
+
 def sh(command, cwd, timeout=600):
     result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     return result.returncode, result.stdout + result.stderr
@@ -131,15 +154,20 @@ def diff_stats(lang, workdir):
     subprocess.run(["git", "add", "-A"], cwd=workdir, check=True)
     _, numstat = sh(["git", "diff", "--cached", "--numstat"], workdir)
     _, patch = sh(["git", "diff", "--cached", "-U0"], workdir)
-    spec = LANGS[lang]
     added = removed = 0
     for row in numstat.splitlines():
         parts = row.split("\t")
-        if len(parts) == 3 and parts[0].isdigit() and parts[2].endswith(spec["source_suffixes"]) and not parts[2].startswith("tests/"):
+        if len(parts) == 3 and parts[0].isdigit() and is_product_file(lang, parts[2]):
             added += int(parts[0])
             removed += int(parts[1])
     detector = BENCH.parent / "plugin" / "hooks" / "comment-detect.mjs"
-    _, detected = sh(["node", str(detector), str(workdir), ".", ":(exclude)tests"], workdir)
+    pathspec = [".", ":(exclude)tests"]
+    scripted = script_lang(lang)
+    if scripted:
+        pathspec += [f":(exclude)*{suffix}" for suffix in scripted["exclude"]]
+        if scripted["include"]:
+            pathspec = [scripted["include"], ":(exclude)tests"]
+    _, detected = sh(["node", str(detector), str(workdir), *pathspec], workdir)
     try:
         comment_lines = json.loads(detected.strip().splitlines()[-1])["count"]
     except (json.JSONDecodeError, IndexError, KeyError):
@@ -148,7 +176,26 @@ def diff_stats(lang, workdir):
             "comment_density": round(comment_lines / added, 4) if added and comment_lines is not None else 0.0, "patch": patch}
 
 
+def grade_scripted(scripted, lang, track, workdir):
+    visible_code, _ = sh(["sh", str(scripted["dir"] / "visible.sh"), str(workdir)], workdir, timeout=900)
+    typecheck_ok = None
+    if (scripted["dir"] / "typecheck.sh").exists():
+        typecheck_ok = sh(["sh", str(scripted["dir"] / "typecheck.sh"), str(workdir)], workdir, timeout=900)[0] == 0
+    _, output = sh(["sh", str(scripted["dir"] / "hidden.sh"), str(workdir), str(BENCH / "hidden-tests" / lang / track)], workdir, timeout=900)
+    passed = total = 0
+    for line in reversed(output.splitlines()):
+        if line.startswith("HIDDEN "):
+            _, passed_text, total_text = line.split()[:3]
+            passed, total = int(passed_text), int(total_text)
+            break
+    return {"visible_tests_pass": visible_code == 0, "typecheck_ok": typecheck_ok,
+            "hidden_passed": passed, "hidden_total": total, "hidden_pass_rate": round(passed / total, 3) if total else 0.0}
+
+
 def grade(lang, track, workdir):
+    scripted = script_lang(lang)
+    if scripted:
+        return grade_scripted(scripted, lang, track, workdir)
     spec = LANGS[lang]
     visible_code, _ = sh(spec["visible"], workdir)
     typecheck_ok = None

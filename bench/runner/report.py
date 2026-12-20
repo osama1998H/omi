@@ -57,7 +57,7 @@ def main():
     for row in rows:
         by_arm[row["arm"]].append(row)
     sections = ["# Stage 1 results (combined)", "", f"{len(rows)} runs, total cost ${sum(row['cost_usd'] for row in rows):.2f}.", "", "## By arm", "", table(by_arm, labels)]
-    for track in ("quick", "S", "M", "L", "XL"):
+    for track in ("quick", "S", "M", "L", "XL", "XXL"):
         track_rows = defaultdict(list)
         for row in rows:
             if row["track"] == track:
