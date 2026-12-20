@@ -1,6 +1,6 @@
 #!/bin/sh
 work="$1"
-src="$2"
+src=$(cd "$2" 2>/dev/null && pwd -P) || src="$2"
 limit="${HIDDEN_TIMEOUT:-300}"
 
 total=0
@@ -29,6 +29,7 @@ for file in "$src"/*.rs; do
     names="$names $name"
 done
 
+root=$(pwd -P)
 log=$(mktemp "${TMPDIR:-/tmp}/hidden-rust.XXXXXX")
 passed=0
 for name in $names; do
@@ -36,9 +37,11 @@ for name in $names; do
         continue
     fi
     out=$(mktemp "${TMPDIR:-/tmp}/hidden-rust.XXXXXX")
+    set -m
     cargo test --test "$name" --no-fail-fast >"$out" 2>&1 &
     pid=$!
-    ( sleep "$limit" && kill "$pid" && pkill -f "deps/$name-" ) >/dev/null 2>&1 &
+    set +m
+    ( sleep "$limit" && { kill -TERM -"$pid"; pkill -f "^$root/.*/$name-[0-9a-f]+( |\$)"; } ) >/dev/null 2>&1 &
     watchdog=$!
     wait "$pid" 2>/dev/null
     pkill -P "$watchdog" >/dev/null 2>&1

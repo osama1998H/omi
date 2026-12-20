@@ -19,7 +19,7 @@ race=""
 if go test -race -vet=off -count=1 -run '^$' . >/dev/null 2>&1; then
 	race="-race"
 fi
-out=$(go test $race -vet=off -count=1 -timeout 180s -json -run '^TestHidden' . 2>&1)
+out=$(go test $race -vet=off -count=1 -timeout 60s -json -run '^TestHidden' . 2>&1)
 printf '%s\n' "$out" | grep -v '^{' >&2
 printf '%s\n' "$out" | grep -E '"Action":"(output|build-output)"' | grep -E -e '"Action":"build-output"' -e '--- FAIL|panic:|_test.go:[0-9]+:|DATA RACE|timed out' | sed -e 's/.*"Output":"//' -e 's/\\n"}$//' -e 's/\\t/    /g' >&2
 passed=$(printf '%s\n' "$out" | grep '"Action":"pass"' | grep -o '"Test":"TestHidden[^"/]*"' | sort -u | wc -l | tr -d ' ')
