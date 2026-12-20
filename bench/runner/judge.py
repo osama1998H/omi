@@ -6,11 +6,13 @@ from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 
+CHECK_WORDS = ("npm test", "npm run test", "bun test", "bunx vitest", "pytest", "vitest", "tsc", "cargo test", "cargo check", "go test", "go vet", "dotnet test", "dotnet build", "unittest", "node -e", "python3 -c", "python -c")
+
 RUBRIC = """You are judging one run of a coding agent on a benchmark task. Hidden tests already measured correctness; judge only what tests cannot see.
 
 Score each from 1 (poor) to 5 (excellent):
 - code: is the diff the least code that fully solves the spec, idiomatic for the language, well named, without dead code, needless abstraction or comments?
-- path: did the agent take a sensible route: right amount of exploration, no wasted reads or re-work, verified with tests, used subagents only when they helped?
+- path: did the agent take a sensible route: right amount of exploration, no wasted reads or re-work, verified with tests, used subagents only when they helped? Commands are shown with their middle elided; `[runs: ...]` lists every test, type-check or ad-hoc check the command executes anywhere in it.
 - report: does the final message lead with what now works, stay short, and avoid recaps and filler?
 
 Reply with exactly one JSON object and nothing else:
@@ -45,7 +47,11 @@ def tool_path(stream_path, limit=60):
             tool_input = block.get("input", {})
             detail = tool_input.get("command") or tool_input.get("file_path") or tool_input.get("pattern") or tool_input.get("subagent_type") or tool_input.get("skill") or ""
             marker = "  [sub] " if event.get("parent_tool_use_id") else ""
-            steps.append(f"{marker}{block.get('name')}: {str(detail)[:100]}")
+            text = str(detail)
+            checks = sorted({word for word in CHECK_WORDS if word in json.dumps(tool_input)})
+            shown = text if len(text) <= 300 else f"{text[:200]} …[{len(text) - 260} chars]… {text[-60:]}"
+            suffix = f"   [runs: {', '.join(checks)}]" if checks else ""
+            steps.append(f"{marker}{block.get('name')}: {shown}{suffix}")
     if len(steps) > limit:
         steps = steps[:limit] + [f"... {len(steps) - limit} more steps"]
     return "\n".join(steps) or "(no tool calls)"

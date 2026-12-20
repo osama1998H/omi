@@ -1,0 +1,4 @@
+#!/bin/sh
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+cd "$1" || exit 2
+dotnet test --nologo

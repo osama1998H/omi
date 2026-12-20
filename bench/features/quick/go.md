@@ -1,0 +1,1 @@
+When `TaskStore.Add` is given a blank or whitespace-only title, the error it returns must have exactly this message: `Title cannot be empty`. In other words, `err.Error()` must equal `"Title cannot be empty"`.
