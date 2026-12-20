@@ -43,6 +43,34 @@ test("uses project medians once there are enough samples", () => {
   const dir = project(events);
   assert.equal(estimate({ mode: "quick", size: "M", units: 1, depth: 1, projectDir: dir, defaults }).seconds, 30);
   const full = estimate({ mode: "full", size: "M", units: 2, depth: 1, projectDir: dir, defaults });
-  assert.equal(full.source, "project history");
+  assert.equal(full.source, "project history for builder, Omi defaults for the rest");
   assert.equal(full.breakdown.build, 50);
+});
+
+test("a turn woken by background agents runs from the real prompt to its last Stop", () => {
+  const { turns } = measure([
+    { t: 0, event: "UserPromptSubmit", session: "s" },
+    { t: 7, event: "Stop", session: "s" },
+    { t: 10, event: "TaskNotification", session: "s" },
+    { t: 19, event: "Stop", session: "s" },
+    { t: 30, event: "TaskNotification", session: "s" },
+    { t: 47, event: "Stop", session: "s" },
+    { t: 47, event: "SessionEnd", session: "s" },
+    { t: 60, event: "UserPromptSubmit", session: "s" },
+    { t: 70, event: "Stop", session: "s" },
+  ]);
+  assert.deepEqual(turns, [47, 10]);
+});
+
+test("full mode says project history only when every agent type has enough samples", () => {
+  const events = [];
+  for (let i = 0; i < 5; i++) {
+    for (const type of ["scout", "builder", "reviewer"]) {
+      events.push({ t: i * 100, event: "SubagentStart", agent_id: `${type}${i}`, agent: `omi:${type}` }, { t: i * 100 + 10, event: "SubagentStop", agent_id: `${type}${i}` });
+    }
+  }
+  const full = estimate({ mode: "full", size: "M", units: 2, depth: 1, projectDir: project(events), defaults });
+  assert.equal(full.source, "project history");
+  assert.equal(full.breakdown.review, 10);
+  assert.equal(estimate({ mode: "quick", size: "M", units: 1, depth: 1, projectDir: project(events), defaults }).source, "Omi defaults");
 });

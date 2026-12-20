@@ -32,12 +32,18 @@ export function measure(events) {
   const openTurns = new Map();
   const agentStarts = new Map();
   const agents = {};
+  const closeTurn = (session) => {
+    const turn = openTurns.get(session);
+    if (turn?.end != null) turns.push(turn.end - turn.start);
+    openTurns.delete(session);
+  };
   for (const event of events) {
-    if (event.event === "UserPromptSubmit") openTurns.set(event.session, event.t);
-    if (event.event === "Stop" && openTurns.has(event.session)) {
-      turns.push(event.t - openTurns.get(event.session));
-      openTurns.delete(event.session);
+    if (event.event === "UserPromptSubmit") {
+      closeTurn(event.session);
+      openTurns.set(event.session, { start: event.t, end: null });
     }
+    if (event.event === "Stop" && openTurns.has(event.session)) openTurns.get(event.session).end = event.t;
+    if (event.event === "SessionEnd") closeTurn(event.session);
     if (event.event === "SubagentStart" && event.agent_id) agentStarts.set(event.agent_id, event);
     if (event.event === "SubagentStop" && agentStarts.has(event.agent_id)) {
       const start = agentStarts.get(event.agent_id);
@@ -46,17 +52,20 @@ export function measure(events) {
       agentStarts.delete(event.agent_id);
     }
   }
+  [...openTurns.keys()].forEach(closeTurn);
   return { turns, agents };
 }
 
 export function estimate({ mode, size, units, depth, projectDir, defaults }) {
   const { turns, agents } = measure(readTimings(projectDir));
   const local = (type) => (agents[type]?.length >= MIN_SAMPLES ? median(agents[type]) : null);
-  const source = turns.length >= MIN_SAMPLES ? "project history" : "Omi defaults";
   if (mode === "quick") {
-    const seconds = turns.length >= MIN_SAMPLES ? median(turns) : defaults.turnSeconds[size] ?? defaults.turnSeconds.S;
-    return { seconds, breakdown: { work: seconds }, source };
+    const measured = turns.length >= MIN_SAMPLES;
+    const seconds = measured ? median(turns) : defaults.turnSeconds[size] ?? defaults.turnSeconds.S;
+    return { seconds, breakdown: { work: seconds }, source: measured ? "project history" : "Omi defaults" };
   }
+  const measuredTypes = ["scout", "builder", "reviewer"].filter((type) => local(type) !== null);
+  const source = measuredTypes.length === 3 ? "project history" : measuredTypes.length ? `project history for ${measuredTypes.join(", ")}, Omi defaults for the rest` : "Omi defaults";
   const scout = local("scout") ?? defaults.agentSeconds.scout;
   const builder = local("builder") ?? defaults.agentSeconds.builder;
   const reviewer = local("reviewer") ?? defaults.agentSeconds.reviewer;

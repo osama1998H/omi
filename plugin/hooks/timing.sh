@@ -20,6 +20,8 @@ END {
     system("test -f \"" exclude "\" && ! grep -qx \".omi/\" \"" exclude "\" && printf \".omi/\\n\" >> \"" exclude "\"")
   }
   srand(); now = srand()
+  event = field("hook_event_name")
+  if (event == "UserPromptSubmit" && index(field("prompt"), "<task-notification>") == 1) event = "TaskNotification"
   printf "{\"t\":%d,\"event\":\"%s\",\"session\":\"%s\",\"tool\":\"%s\",\"tool_use_id\":\"%s\",\"agent_id\":\"%s\",\"agent\":\"%s\",\"model\":\"%s\",\"desc\":\"%s\"}\n", \
-    now, field("hook_event_name"), field("session_id"), field("tool_name"), field("tool_use_id"), field("agent_id"), (field("subagent_type") != "" ? field("subagent_type") : field("agent_type")), field("model"), field("description") >> (log_dir "/timings.jsonl")
+    now, event, field("session_id"), field("tool_name"), field("tool_use_id"), field("agent_id"), (field("subagent_type") != "" ? field("subagent_type") : field("agent_type")), field("model"), field("description") >> (log_dir "/timings.jsonl")
 }'

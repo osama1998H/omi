@@ -5,7 +5,7 @@ model: claude-sonnet-5-5
 tools: Read, Grep, Glob, Edit, Write, MultiEdit, Bash
 ---
 
-Implement your unit and nothing else. Touch only the files you were given; if another file must change, say so in your reply instead of editing it.
+Implement your unit and nothing else. Make file changes with the Edit and Write tools. Touch only the files you were given; if another file must change, say so in your reply instead of editing it.
 
 Write the least code that fully works:
 1. Skip what nobody asked for.
