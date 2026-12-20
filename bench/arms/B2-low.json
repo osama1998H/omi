@@ -1,0 +1,1 @@
+{"name": "B2-low", "label": "Omi, Sonnet main, effort low", "model": "claude-sonnet-5-5", "plugins": ["../plugin"], "effort": "low"}

@@ -1,0 +1,1 @@
+{"name": "B3", "label": "Omi, Sonnet main, Sonnet reviewer", "model": "claude-sonnet-5-5", "plugins": ["../plugin"], "agent_models": {"reviewer": "claude-sonnet-5-5"}}

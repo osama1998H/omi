@@ -1,0 +1,1 @@
+{"name": "B2-auto", "label": "Omi, Sonnet main, auto permission mode", "model": "claude-sonnet-5-5", "plugins": ["../plugin"], "permission_mode": "auto"}

@@ -2,6 +2,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -11,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
+VARIANT_LOCK = threading.Lock()
 
 ALLOWED_TOOLS = [
     "Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Skill", "ToolSearch",
@@ -231,6 +233,20 @@ class Budget:
             self.spent += actual
 
 
+def plugin_variant(plugin, agent_models, work_root):
+    source = (BENCH / plugin).resolve()
+    if not agent_models:
+        return source
+    variant = work_root / ("plugin-" + "-".join(f"{agent}-{model}" for agent, model in sorted(agent_models.items())))
+    with VARIANT_LOCK:
+        if not variant.exists():
+            shutil.copytree(source, variant)
+            for agent, model in agent_models.items():
+                agent_file = variant / "agents" / f"{agent}.md"
+                agent_file.write_text(re.sub(r"(?m)^model: .*$", f"model: {model}", agent_file.read_text(), count=1))
+    return variant
+
+
 def run_cell(arm, lang, track, run_index, out_dir, work_root, budget, per_run_usd, timeout_s):
     cell_id = f"{arm['name']}-{lang}-{track}-r{run_index}"
     if not budget.reserve(per_run_usd):
@@ -241,9 +257,9 @@ def run_cell(arm, lang, track, run_index, out_dir, work_root, budget, per_run_us
     command = ["claude", "-p", PROMPT.format(spec=spec_text), "--model", arm["model"],
                "--output-format", "stream-json", "--verbose", "--setting-sources", "project",
                "--strict-mcp-config", "--no-session-persistence", "--max-budget-usd", str(per_run_usd),
-               "--permission-mode", "acceptEdits", "--allowedTools", *ALLOWED_TOOLS]
+               "--permission-mode", arm.get("permission_mode", "acceptEdits"), "--allowedTools", *ALLOWED_TOOLS]
     for plugin in arm.get("plugins", []):
-        command += ["--plugin-dir", str((BENCH / plugin).resolve())]
+        command += ["--plugin-dir", str(plugin_variant(plugin, arm.get("agent_models", {}), work_root))]
     if arm.get("effort"):
         command += ["--effort", arm["effort"]]
     stream_path = out_dir / f"{cell_id}.jsonl"
