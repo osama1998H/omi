@@ -83,11 +83,12 @@ def main():
     parser.add_argument("results_dir", type=Path)
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--only-run", type=int, default=None)
     args = parser.parse_args()
     rows = [json.loads(line) for line in (args.results_dir / "metrics.jsonl").read_text().splitlines() if line.strip()]
     out_path = args.results_dir / "judge.jsonl"
     done = {json.loads(line)["cell"] for line in out_path.read_text().splitlines() if line.strip()} if out_path.exists() else set()
-    todo = [row for row in rows if row["cell"] not in done]
+    todo = [row for row in rows if row["cell"] not in done and (args.only_run is None or row.get("run") == args.only_run)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         for verdict in pool.map(lambda row: judge_row(row, args.results_dir, args.model), todo):
             with out_path.open("a") as handle:
