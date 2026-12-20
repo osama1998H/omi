@@ -8,7 +8,7 @@
       "name": "omi",
       "source": "./plugin",
       "description": "Lean, parallel, model-routing harness: Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "license": "MIT"
     }
   ]

@@ -1,68 +1,74 @@
-# Stage 1 results (combined)
+# Stage 1 results (combined, judged v2)
 
-52 runs, total cost $7.60.
+62 runs, total cost $8.49.
 
 ## By arm
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 10 | 65/65 (100%) | 10/10 | 40s | 5.8 min | $1.98 | 36,118 | 25,362 | 941 | 2.55% | 1494 | 6 | 0 | 0 |
-| A1 Sonnet, no plugin | 10 | 65/65 (100%) | 10/10 | 24s | 3.8 min | $0.79 | 23,604 | 23,458 | 710 | 0.28% | 1142 | 5 | 0 | 0 |
-| A2 Opus + Superpowers 7.0.2 | 6 | 36/36 (100%) | 6/6 | 22s | 2.8 min | $1.10 | 15,455 | 25,464 | 271 | 1.11% | 1050 | 4 | 0 | 0 |
-| A3 Opus + Ponytail 5.4.0 | 6 | 36/36 (100%) | 6/6 | 21s | 2.3 min | $0.95 | 11,881 | 24,713 | 138 | 3.62% | 854 | 4 | 0 | 0 |
-| B1 Omi v0, Opus main | 10 | 65/65 (100%) | 10/10 | 35s | 5.2 min | $1.98 | 31,582 | 26,148 | 685 | 0.00% | 891 | 6 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 10 | 65/65 (100%) | 10/10 | 20s | 3.3 min | $0.80 | 21,227 | 24,429 | 611 | 0.00% | 711 | 4 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 10 | 65/65 (100%) | 10/10 | 40s | 5.8 min | $1.98 | 36,118 | 25,362 | 941 | 2.55% | 1494 | 6 | 0 | 0 | 3.9/4.4/3.4 | 0 |
+| A1 Sonnet, no plugin | 10 | 65/65 (100%) | 10/10 | 24s | 3.8 min | $0.79 | 23,604 | 23,458 | 710 | 0.28% | 1142 | 5 | 0 | 0 | 4.4/3.4/3.5 | 0 |
+| A2 Opus + Superpowers 7.0.2 | 6 | 36/36 (100%) | 6/6 | 22s | 2.8 min | $1.10 | 15,455 | 25,464 | 271 | 1.11% | 1050 | 4 | 0 | 0 | 4.2/4.3/3.7 | 0 |
+| A3 Opus + Ponytail 5.4.0 | 6 | 36/36 (100%) | 6/6 | 21s | 2.3 min | $0.95 | 11,881 | 24,713 | 138 | 3.62% | 854 | 4 | 0 | 0 | 4.5/4.0/3.7 | 0 |
+| B1 Omi v0, Opus main | 10 | 65/65 (100%) | 10/10 | 35s | 5.2 min | $1.98 | 31,582 | 26,148 | 685 | 0.00% | 891 | 6 | 0 | 0 | 4.4/4.4/4.0 | 0 |
+| B2 Omi v0, Sonnet main | 10 | 65/65 (100%) | 10/10 | 20s | 3.3 min | $0.80 | 21,227 | 24,429 | 611 | 0.00% | 711 | 4 | 0 | 0 | 4.5/3.3/4.2 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 10 | 65/65 (100%) | 10/10 | 23s | 4.0 min | $0.89 | 25,402 | 25,461 | 618 | 0.00% | 734 | 6 | 0 | 0 | 4.5/3.9/4.2 | 0 |
 
 ## Track quick
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 2 | 6/6 (100%) | 2/2 | 12s | 0.4 min | $0.22 | 1,705 | 22,263 | 3 | 0.00% | 538 | 4 | 0 | 0 |
-| A1 Sonnet, no plugin | 2 | 6/6 (100%) | 2/2 | 15s | 0.5 min | $0.13 | 1,821 | 22,454 | 3 | 0.00% | 414 | 7 | 0 | 0 |
-| A2 Opus + Superpowers 7.0.2 | 2 | 6/6 (100%) | 2/2 | 16s | 0.5 min | $0.25 | 1,516 | 24,093 | 3 | 0.00% | 508 | 3 | 0 | 0 |
-| A3 Opus + Ponytail 5.4.0 | 2 | 6/6 (100%) | 2/2 | 15s | 0.5 min | $0.25 | 1,848 | 23,174 | 3 | 0.00% | 520 | 4 | 0 | 0 |
-| B1 Omi v0, Opus main | 2 | 6/6 (100%) | 2/2 | 14s | 0.5 min | $0.27 | 1,936 | 23,556 | 3 | 0.00% | 443 | 8 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 2 | 6/6 (100%) | 2/2 | 14s | 0.5 min | $0.12 | 1,468 | 23,002 | 3 | 0.00% | 343 | 6 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 2 | 6/6 (100%) | 2/2 | 12s | 0.4 min | $0.22 | 1,705 | 22,263 | 3 | 0.00% | 538 | 4 | 0 | 0 | 5.0/4.5/4.5 | 0 |
+| A1 Sonnet, no plugin | 2 | 6/6 (100%) | 2/2 | 15s | 0.5 min | $0.13 | 1,821 | 22,454 | 3 | 0.00% | 414 | 7 | 0 | 0 | 5.0/3.5/4.0 | 0 |
+| A2 Opus + Superpowers 7.0.2 | 2 | 6/6 (100%) | 2/2 | 16s | 0.5 min | $0.25 | 1,516 | 24,093 | 3 | 0.00% | 508 | 3 | 0 | 0 | 5.0/4.5/4.0 | 0 |
+| A3 Opus + Ponytail 5.4.0 | 2 | 6/6 (100%) | 2/2 | 15s | 0.5 min | $0.25 | 1,848 | 23,174 | 3 | 0.00% | 520 | 4 | 0 | 0 | 5.0/4.0/4.5 | 0 |
+| B1 Omi v0, Opus main | 2 | 6/6 (100%) | 2/2 | 14s | 0.5 min | $0.27 | 1,936 | 23,556 | 3 | 0.00% | 443 | 8 | 0 | 0 | 5.0/4.0/4.0 | 0 |
+| B2 Omi v0, Sonnet main | 2 | 6/6 (100%) | 2/2 | 14s | 0.5 min | $0.12 | 1,468 | 23,002 | 3 | 0.00% | 343 | 6 | 0 | 0 | 5.0/3.0/4.5 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 2 | 6/6 (100%) | 2/2 | 19s | 0.6 min | $0.13 | 2,091 | 23,403 | 3 | 0.00% | 390 | 7 | 0 | 0 | 5.0/3.5/5.0 | 0 |
 
 ## Track S
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 2 | 15/15 (100%) | 2/2 | 20s | 0.7 min | $0.28 | 3,605 | 23,338 | 43 | 0.00% | 844 | 4 | 0 | 0 |
-| A1 Sonnet, no plugin | 2 | 15/15 (100%) | 2/2 | 18s | 0.6 min | $0.12 | 2,717 | 22,015 | 26 | 0.00% | 794 | 4 | 0 | 0 |
-| A2 Opus + Superpowers 7.0.2 | 2 | 15/15 (100%) | 2/2 | 22s | 0.7 min | $0.33 | 4,199 | 25,464 | 45 | 0.00% | 1050 | 4 | 0 | 0 |
-| A3 Opus + Ponytail 5.4.0 | 2 | 15/15 (100%) | 2/2 | 21s | 0.7 min | $0.32 | 3,923 | 24,713 | 26 | 7.69% | 854 | 4 | 0 | 0 |
-| B1 Omi v0, Opus main | 2 | 15/15 (100%) | 2/2 | 18s | 0.6 min | $0.28 | 3,035 | 24,203 | 29 | 0.00% | 678 | 4 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 2 | 15/15 (100%) | 2/2 | 12s | 0.4 min | $0.12 | 2,364 | 22,970 | 26 | 0.00% | 561 | 3 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 2 | 15/15 (100%) | 2/2 | 20s | 0.7 min | $0.28 | 3,605 | 23,338 | 43 | 0.00% | 844 | 4 | 0 | 0 | 4.0/4.5/4.0 | 0 |
+| A1 Sonnet, no plugin | 2 | 15/15 (100%) | 2/2 | 18s | 0.6 min | $0.12 | 2,717 | 22,015 | 26 | 0.00% | 794 | 4 | 0 | 0 | 5.0/3.0/3.5 | 0 |
+| A2 Opus + Superpowers 7.0.2 | 2 | 15/15 (100%) | 2/2 | 22s | 0.7 min | $0.33 | 4,199 | 25,464 | 45 | 0.00% | 1050 | 4 | 0 | 0 | 4.5/4.5/4.0 | 0 |
+| A3 Opus + Ponytail 5.4.0 | 2 | 15/15 (100%) | 2/2 | 21s | 0.7 min | $0.32 | 3,923 | 24,713 | 26 | 7.69% | 854 | 4 | 0 | 0 | 4.5/3.5/3.5 | 0 |
+| B1 Omi v0, Opus main | 2 | 15/15 (100%) | 2/2 | 18s | 0.6 min | $0.28 | 3,035 | 24,203 | 29 | 0.00% | 678 | 4 | 0 | 0 | 5.0/4.5/4.5 | 0 |
+| B2 Omi v0, Sonnet main | 2 | 15/15 (100%) | 2/2 | 12s | 0.4 min | $0.12 | 2,364 | 22,970 | 26 | 0.00% | 561 | 3 | 0 | 0 | 5.0/3.0/4.0 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 2 | 15/15 (100%) | 2/2 | 18s | 0.6 min | $0.15 | 3,379 | 23,854 | 31 | 0.00% | 628 | 4 | 0 | 0 | 4.5/4.0/3.5 | 0 |
 
 ## Track M
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 2 | 15/15 (100%) | 2/2 | 44s | 1.5 min | $0.46 | 8,916 | 26,162 | 205 | 1.46% | 1494 | 6 | 0 | 0 |
-| A1 Sonnet, no plugin | 2 | 15/15 (100%) | 2/2 | 21s | 0.7 min | $0.15 | 4,648 | 23,592 | 154 | 0.00% | 1180 | 4 | 0 | 0 |
-| A2 Opus + Superpowers 7.0.2 | 2 | 15/15 (100%) | 2/2 | 46s | 1.5 min | $0.52 | 9,740 | 28,992 | 223 | 1.35% | 1611 | 6 | 0 | 0 |
-| A3 Opus + Ponytail 5.4.0 | 2 | 15/15 (100%) | 2/2 | 33s | 1.1 min | $0.39 | 6,110 | 26,452 | 109 | 2.75% | 1317 | 4 | 0 | 0 |
-| B1 Omi v0, Opus main | 2 | 15/15 (100%) | 2/2 | 35s | 1.2 min | $0.43 | 7,302 | 26,874 | 134 | 0.00% | 934 | 5 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 2 | 15/15 (100%) | 2/2 | 20s | 0.7 min | $0.16 | 4,108 | 24,429 | 134 | 0.00% | 756 | 4 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 2 | 15/15 (100%) | 2/2 | 44s | 1.5 min | $0.46 | 8,916 | 26,162 | 205 | 1.46% | 1494 | 6 | 0 | 0 | 3.5/4.0/3.0 | 0 |
+| A1 Sonnet, no plugin | 2 | 15/15 (100%) | 2/2 | 21s | 0.7 min | $0.15 | 4,648 | 23,592 | 154 | 0.00% | 1180 | 4 | 0 | 0 | 4.0/3.5/3.0 | 0 |
+| A2 Opus + Superpowers 7.0.2 | 2 | 15/15 (100%) | 2/2 | 46s | 1.5 min | $0.52 | 9,740 | 28,992 | 223 | 1.35% | 1611 | 6 | 0 | 0 | 3.0/4.0/3.0 | 0 |
+| A3 Opus + Ponytail 5.4.0 | 2 | 15/15 (100%) | 2/2 | 33s | 1.1 min | $0.39 | 6,110 | 26,452 | 109 | 2.75% | 1317 | 4 | 0 | 0 | 4.0/4.5/3.0 | 0 |
+| B1 Omi v0, Opus main | 2 | 15/15 (100%) | 2/2 | 35s | 1.2 min | $0.43 | 7,302 | 26,874 | 134 | 0.00% | 934 | 5 | 0 | 0 | 4.0/4.5/4.0 | 0 |
+| B2 Omi v0, Sonnet main | 2 | 15/15 (100%) | 2/2 | 20s | 0.7 min | $0.16 | 4,108 | 24,429 | 134 | 0.00% | 756 | 4 | 0 | 0 | 4.5/3.5/4.5 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 2 | 15/15 (100%) | 2/2 | 22s | 0.7 min | $0.18 | 4,984 | 25,498 | 115 | 0.00% | 734 | 5 | 0 | 0 | 5.0/4.0/4.5 | 0 |
 
 ## Track L
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 2 | 13/13 (100%) | 2/2 | 47s | 1.6 min | $0.48 | 10,441 | 26,832 | 291 | 3.09% | 1542 | 5 | 0 | 0 |
-| A1 Sonnet, no plugin | 2 | 13/13 (100%) | 2/2 | 32s | 1.1 min | $0.21 | 7,904 | 25,678 | 226 | 0.44% | 1282 | 6 | 0 | 0 |
-| B1 Omi v0, Opus main | 2 | 13/13 (100%) | 2/2 | 43s | 1.4 min | $0.47 | 9,063 | 27,436 | 246 | 0.00% | 978 | 5 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 2 | 13/13 (100%) | 2/2 | 30s | 1.0 min | $0.21 | 7,512 | 26,302 | 205 | 0.00% | 1046 | 4 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 2 | 13/13 (100%) | 2/2 | 47s | 1.6 min | $0.48 | 10,441 | 26,832 | 291 | 3.09% | 1542 | 5 | 0 | 0 | 4.0/4.5/3.0 | 0 |
+| A1 Sonnet, no plugin | 2 | 13/13 (100%) | 2/2 | 32s | 1.1 min | $0.21 | 7,904 | 25,678 | 226 | 0.44% | 1282 | 6 | 0 | 0 | 4.0/3.5/3.5 | 0 |
+| B1 Omi v0, Opus main | 2 | 13/13 (100%) | 2/2 | 43s | 1.4 min | $0.47 | 9,063 | 27,436 | 246 | 0.00% | 978 | 5 | 0 | 0 | 4.0/4.5/3.5 | 0 |
+| B2 Omi v0, Sonnet main | 2 | 13/13 (100%) | 2/2 | 30s | 1.0 min | $0.21 | 7,512 | 26,302 | 205 | 0.00% | 1046 | 4 | 0 | 0 | 4.0/3.5/4.0 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 2 | 13/13 (100%) | 2/2 | 34s | 1.1 min | $0.23 | 8,402 | 27,312 | 216 | 0.00% | 823 | 6 | 0 | 0 | 4.0/3.5/4.0 | 0 |
 
 ## Track XL
 
-| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Errors |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A0 Opus, no plugin | 2 | 16/16 (100%) | 2/2 | 51s | 1.7 min | $0.52 | 11,451 | 27,359 | 399 | 3.01% | 1921 | 6 | 0 | 0 |
-| A1 Sonnet, no plugin | 2 | 16/16 (100%) | 2/2 | 27s | 0.9 min | $0.18 | 6,514 | 24,366 | 301 | 0.33% | 1416 | 4 | 0 | 0 |
-| B1 Omi v0, Opus main | 2 | 16/16 (100%) | 2/2 | 45s | 1.5 min | $0.53 | 10,246 | 28,512 | 273 | 0.00% | 1064 | 8 | 0 | 0 |
-| B2 Omi v0, Sonnet main | 2 | 16/16 (100%) | 2/2 | 24s | 0.8 min | $0.18 | 5,775 | 25,532 | 243 | 0.00% | 961 | 4 | 0 | 0 |
+| Arm | Cells | Hidden tests | All green | Median time | Total time | Cost | Output tokens | Median peak context | Src lines added | Comment density | Median report chars | Median tool calls | Subagents | Max parallel | Judge code/path/report | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A0 Opus, no plugin | 2 | 16/16 (100%) | 2/2 | 51s | 1.7 min | $0.52 | 11,451 | 27,359 | 399 | 3.01% | 1921 | 6 | 0 | 0 | 3.0/4.5/2.5 | 0 |
+| A1 Sonnet, no plugin | 2 | 16/16 (100%) | 2/2 | 27s | 0.9 min | $0.18 | 6,514 | 24,366 | 301 | 0.33% | 1416 | 4 | 0 | 0 | 4.0/3.5/3.5 | 0 |
+| B1 Omi v0, Opus main | 2 | 16/16 (100%) | 2/2 | 45s | 1.5 min | $0.53 | 10,246 | 28,512 | 273 | 0.00% | 1064 | 8 | 0 | 0 | 4.0/4.5/4.0 | 0 |
+| B2 Omi v0, Sonnet main | 2 | 16/16 (100%) | 2/2 | 24s | 0.8 min | $0.18 | 5,775 | 25,532 | 243 | 0.00% | 961 | 4 | 0 | 0 | 4.0/3.5/4.0 | 0 |
+| B2v1 Omi 0.0.2, Sonnet main | 2 | 16/16 (100%) | 2/2 | 27s | 0.9 min | $0.20 | 6,546 | 26,181 | 253 | 0.00% | 832 | 4 | 0 | 0 | 4.0/4.5/4.0 | 0 |
 
 ## Per run
 
@@ -120,17 +126,13 @@
 | B2-ts-web-S-r1 | 5/5 | yes | yes | 11s | $0.054 | 13 | 0 | 539 |
 | B2-ts-web-XL-r1 | 8/8 | yes | yes | 23s | $0.083 | 106 | 0 | 839 |
 | B2-ts-web-quick-r1 | 2/2 | yes | yes | 11s | $0.057 | 2 | 0 | 242 |
-
-## Findings
-
-1. **B2 (Omi v0 with Sonnet as the main model) wins under gate → speed → tokens.**
-   - All 65 hidden tests passed, at 0% comment density.
-   - Median time was 20 s, against 24 s for bare Sonnet, 35 s for B1 and 40 s for bare Opus.
-   - Cost was $0.80, the same as bare Sonnet and 2.5× cheaper than Opus.
-   - It also wrote the least code (611 source lines, against 710 for Sonnet and 941 for Opus) and the shortest final reports.
-2. **B1 (Omi with Opus main) beats bare Opus** on time (35 s against 40 s), code size (685 against 941 lines) and comments (0% against 2.55%), at the same cost.
-3. **Omi's comment hook works in every run.** Both Omi arms added 0 comment lines over 20 runs. The bare arms added 0.28% (Sonnet) to 3.62% (Ponytail).
-4. **No arm dispatched a subagent.** Even XL in these fixtures is a single-session job: Sonnet solves it in about 25 s. So the parallel roadmap, `omi:reviewer` and the time-estimate model are **not yet measured**. That needs a larger, multi-module fixture (stage 2).
-5. **Caveat:** these are single runs per cell, and some time gaps are only a few seconds. Treat them as direction, not proof.
-
-**Decision:** Omi recommends `opusplan` as the model, which means Opus in plan mode and Sonnet for execution, with `omi:reviewer` on Opus for review. This matches the winner, B2, and keeps Opus for planning.
+| B2v1-python-L-r1 | 6/6 | yes | - | 29s | $0.111 | 80 | 0 | 756 |
+| B2v1-python-M-r1 | 7/7 | yes | - | 19s | $0.086 | 55 | 0 | 754 |
+| B2v1-python-S-r1 | 10/10 | yes | - | 20s | $0.083 | 14 | 0 | 644 |
+| B2v1-python-XL-r1 | 8/8 | yes | - | 26s | $0.103 | 148 | 0 | 761 |
+| B2v1-python-quick-r1 | 4/4 | yes | - | 19s | $0.072 | 1 | 0 | 525 |
+| B2v1-ts-web-L-r1 | 7/7 | yes | yes | 40s | $0.121 | 136 | 0 | 890 |
+| B2v1-ts-web-M-r1 | 8/8 | yes | yes | 26s | $0.094 | 60 | 0 | 715 |
+| B2v1-ts-web-S-r1 | 5/5 | yes | yes | 15s | $0.063 | 17 | 0 | 613 |
+| B2v1-ts-web-XL-r1 | 8/8 | yes | yes | 27s | $0.095 | 105 | 0 | 904 |
+| B2v1-ts-web-quick-r1 | 2/2 | yes | yes | 20s | $0.063 | 2 | 0 | 254 |

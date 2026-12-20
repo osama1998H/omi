@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, platform } from "node:os";
+import { detect } from "./toolchain.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +22,19 @@ function enabledPlugins() {
 }
 
 let card = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "card.md"), "utf8");
+function projectLine() {
+  try {
+    const chains = detect(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+    if (!chains.length) return "";
+    const parts = chains.map((chain) => `${chain.language}: test \`${chain.test}\`${chain.typecheck ? `, check \`${chain.typecheck}\`` : ""}`);
+    const shell = platform() === "darwin" ? " Shell is macOS (BSD sed: use `sed -i ''`)." : "";
+    return `\nThis project: ${parts.join("; ")}.${shell}\n`;
+  } catch {
+    return "";
+  }
+}
+
+card += projectLine();
 const overlap = process.env.OMI_SKIP_OVERLAP_CHECK ? [] : OVERLAPPING.filter((name) => enabledPlugins().has(name));
 if (overlap.length) {
   card += `\nNote: ${overlap.join(", ")} ${overlap.length > 1 ? "are" : "is"} also enabled, with overlapping instructions. Where they conflict, follow Omi; tell the user once that disabling ${overlap.join(", ")} avoids the clash.\n`;

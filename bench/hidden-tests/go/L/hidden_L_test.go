@@ -33,19 +33,22 @@ func hiddenLRowsEqual(a, b []hiddenLRow) bool {
 	return true
 }
 
-func hiddenLMust(t *testing.T, task Task, err error) Task {
+func hiddenLMust(t *testing.T) func(Task, error) Task {
 	t.Helper()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	return func(task Task, err error) Task {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		return task
 	}
-	return task
 }
 
 func TestHiddenLUndoRedoAddAndComplete(t *testing.T) {
 	store := NewTaskStore()
-	a := hiddenLMust(t, store.Add("a"))
-	hiddenLMust(t, store.Add("b"))
-	hiddenLMust(t, store.Complete(a.ID))
+	a := hiddenLMust(t)(store.Add("a"))
+	hiddenLMust(t)(store.Add("b"))
+	hiddenLMust(t)(store.Complete(a.ID))
 	if !store.Undo() {
 		t.Fatal("first Undo returned false")
 	}
@@ -86,9 +89,9 @@ func TestHiddenLUndoRedoOnEmptyReturnFalse(t *testing.T) {
 
 func TestHiddenLNewOperationClearsRedo(t *testing.T) {
 	store := NewTaskStore()
-	hiddenLMust(t, store.Add("a"))
+	hiddenLMust(t)(store.Add("a"))
 	store.Undo()
-	hiddenLMust(t, store.Add("c"))
+	hiddenLMust(t)(store.Add("c"))
 	if store.Redo() {
 		t.Fatal("Redo after a new Add returned true")
 	}
@@ -100,9 +103,9 @@ func TestHiddenLNewOperationClearsRedo(t *testing.T) {
 
 func TestHiddenLExportCSV(t *testing.T) {
 	store := NewTaskStore()
-	hiddenLMust(t, store.Add(`say "hi", now`))
-	done := hiddenLMust(t, store.Add("b"))
-	hiddenLMust(t, store.Complete(done.ID))
+	hiddenLMust(t)(store.Add(`say "hi", now`))
+	done := hiddenLMust(t)(store.Add("b"))
+	hiddenLMust(t)(store.Complete(done.ID))
 	path := filepath.Join(t.TempDir(), "out.csv")
 	if err := store.ExportCSV(path); err != nil {
 		t.Fatalf("ExportCSV: %v", err)
@@ -169,9 +172,9 @@ func TestHiddenLImportCSVWithErrors(t *testing.T) {
 
 func TestHiddenLCSVRoundtrip(t *testing.T) {
 	store := NewTaskStore()
-	hiddenLMust(t, store.Add("one"))
-	two := hiddenLMust(t, store.Add("two"))
-	hiddenLMust(t, store.Complete(two.ID))
+	hiddenLMust(t)(store.Add("one"))
+	two := hiddenLMust(t)(store.Add("two"))
+	hiddenLMust(t)(store.Complete(two.ID))
 	path := filepath.Join(t.TempDir(), "rt.csv")
 	if err := store.ExportCSV(path); err != nil {
 		t.Fatalf("ExportCSV: %v", err)
