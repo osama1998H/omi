@@ -1,0 +1,9 @@
+.claude/settings.local.json
+.omi/
+bench/results/
+**/node_modules/
+**/target/
+**/bin/
+**/obj/
+__pycache__/
+.venv/
