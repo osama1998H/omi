@@ -1,0 +1,17 @@
+{
+  "model": "opusplan",
+  "advisorModel": "claude-opus-5-5",
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "Bash(node --test:*)",
+      "Bash(npx tsc --noEmit:*)",
+      "Bash(npx knip:*)",
+      "Bash(pytest:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(rm -rf /:*)"
+    ]
+  }
+}
