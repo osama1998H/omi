@@ -21,7 +21,7 @@ jobs:
           node-version: 22
       - run: git config --global user.email ci@localhost && git config --global user.name ci
       - name: Hook unit tests
-        run: node --test plugin/tests/hooks/no-comments.test.mjs plugin/tests/hooks/estimate.test.mjs plugin/tests/hooks/mode-context.test.mjs plugin/tests/hooks/plan-gate.test.mjs
+        run: node --test plugin/tests/hooks/no-comments.test.mjs plugin/tests/hooks/estimate.test.mjs plugin/tests/hooks/mode-context.test.mjs plugin/tests/hooks/plan-gate.test.mjs plugin/tests/hooks/outcome.test.mjs plugin/tests/hooks/stuck.test.mjs
       - name: Timing hook writes one valid line and keeps .omi out of git
         run: |
           project=$(mktemp -d)

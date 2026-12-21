@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +16,32 @@ test("plan mode prints the scout note and records the mode", () => {
   assert.match(out, /omi:scout/);
   assert.match(out, /Execute: omi:roadmap from step 3/);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, ".omi", "mode.json"), "utf8")), { mode: "plan", writtenAt: 100 });
+});
+
+test("plan note asks for the Strategy, Review and QA lines and web research for unknowns", () => {
+  const out = modeContext({ permission_mode: "plan", prompt: "x" }, tempProject(), 1);
+  assert.match(out, /`Strategy:`, `Review:` and `QA:`/);
+  assert.match(out, /--strategy/);
+  assert.match(out, /web-research scout/);
+});
+
+test("a new prompt deletes a leftover estimate, a task notification keeps it", () => {
+  const dir = tempProject();
+  modeContext({ permission_mode: "auto", prompt: "x" }, dir, 1);
+  const file = join(dir, ".omi", "current-estimate.json");
+  writeFileSync(file, "{}");
+  modeContext({ permission_mode: "auto", prompt: "<task-notification>done" }, dir, 2);
+  assert.equal(existsSync(file), true);
+  modeContext({ permission_mode: "auto", prompt: "y" }, dir, 3);
+  assert.equal(existsSync(file), false);
+});
+
+test("every new prompt clears the stuck log", () => {
+  const dir = tempProject();
+  modeContext({ permission_mode: "auto", prompt: "x" }, dir, 1);
+  writeFileSync(join(dir, ".omi", "stuck.log"), "{\"key\":\"a\"}\n");
+  modeContext({ permission_mode: "auto", prompt: "y" }, dir, 2);
+  assert.equal(readFileSync(join(dir, ".omi", "stuck.log"), "utf8"), "");
 });
 
 test("other modes print nothing but still record the mode", () => {

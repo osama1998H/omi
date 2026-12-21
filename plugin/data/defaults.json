@@ -10,7 +10,8 @@
   "agentSeconds": {
     "scout": 20,
     "builder": 90,
-    "reviewer": 60
+    "reviewer": 60,
+    "qa": 60
   },
   "fixRoundFactor": 0.5
 }

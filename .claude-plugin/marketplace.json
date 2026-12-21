@@ -9,7 +9,7 @@
       "name": "omi",
       "source": "./plugin",
       "description": "Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
-      "version": "0.0.4",
+      "version": "0.0.6",
       "license": "MIT",
       "homepage": "https://github.com/osama1998H/omi"
     }
