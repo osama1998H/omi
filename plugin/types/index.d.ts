@@ -1,6 +1,6 @@
 export type OmiStatus = {
   running: boolean;
-  mode: "quick" | "full";
+  mode: "quick" | "full" | "plan";
   elapsedSeconds: number;
   estimateSeconds: number | null;
   helpers: number;

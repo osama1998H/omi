@@ -32,6 +32,7 @@ Recommended model: `opusplan`. An Opus advisor (`advisorModel`) is optional, for
 
 - **Quick** (default): small change, done directly.
 - **Full** (`omi:roadmap`): plan, parallel builds, one review.
+- **Plan mode**: scouts explore in parallel (after a few direct reads a hook asks for a scout); the approved roadmap runs as-is.
 
 ## No comments
 

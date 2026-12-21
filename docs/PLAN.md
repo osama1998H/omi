@@ -315,3 +315,8 @@ Setups are ranked by **speed, then tokens, then quality**, with low context use.
   - The spike showed this fallback works: 8 calls, 19 s, and no consent needed.
 - **Desktop and Android QA:** use **cua-driver**.
 - **Before step 3:** spike whether Claude in Chrome can be reached from a headless `claude -p` run. If not, the benchmark's QA track uses the cua-driver browser path, and Claude in Chrome is for interactive sessions only.
+
+## Amendment: plan-mode loop (2026-12-21, Omi 0.0.5)
+
+- Done: `mode-context.mjs` hook (plan-mode scout reminder, `.omi/mode.json`), `estimate.mjs --print-only`, roadmap entry rule for an approved plan, fix-twice escalation to Opus, QA step, band shows `omi plan`.
+- Measured: the reminder gets scouts dispatched but not in one message and not exclusively (see `SPIKE.md`). The `plan-gate.mjs` PreToolUse hook then limits direct Read/Grep/Glob/Bash in plan mode to 2 calls, plus 2 per scout dispatch; the headless check cut the main session from 8 direct calls to 2.
