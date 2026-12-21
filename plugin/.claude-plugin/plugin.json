@@ -1,7 +1,20 @@
 {
   "name": "omi",
   "version": "0.0.4",
-  "description": "Lean, parallel, model-routing harness for Claude Code: Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
+  "description": "Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
   "license": "MIT",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "homepage": "https://github.com/osama1998H/omi",
+  "repository": "https://github.com/osama1998H/omi",
+  "keywords": [
+    "harness",
+    "model-routing",
+    "subagents",
+    "no-comments",
+    "benchmark"
+  ],
+  "author": {
+    "name": "osama1998H",
+    "url": "https://github.com/osama1998H"
+  }
 }

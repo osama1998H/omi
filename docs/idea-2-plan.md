@@ -1,6 +1,6 @@
 # Idea 2 plan: never pay twice for an answer
 
-This is a plan only. It builds on `exploration-approch-idea-2.md` and says where it disagrees with that file.
+This is a plan only. It builds on `exploration-approach-idea-2.md` and says where it disagrees with that file.
 
 ## 0. What the bench data changes
 
