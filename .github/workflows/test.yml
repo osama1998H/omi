@@ -21,7 +21,7 @@ jobs:
           node-version: 22
       - run: git config --global user.email ci@localhost && git config --global user.name ci
       - name: Hook unit tests
-        run: node --test plugin/tests/hooks/no-comments.test.mjs plugin/tests/hooks/estimate.test.mjs
+        run: node --test plugin/tests/hooks/no-comments.test.mjs plugin/tests/hooks/estimate.test.mjs plugin/tests/hooks/memo.test.mjs
       - name: Timing hook writes one valid line and keeps .omi out of git
         run: |
           project=$(mktemp -d)
@@ -31,3 +31,7 @@ jobs:
           grep -qx '.omi/' "$project/.git/info/exclude"
       - name: Session card renders
         run: node plugin/hooks/session-start.mjs | grep -q "omi:scout"
+      - name: Memo lines render
+        run: |
+          [ "$(node plugin/hooks/session-start.mjs | grep -c memo.mjs)" = 2 ]
+          [ "$(OMI_MEMO=0 node plugin/hooks/session-start.mjs | grep -c memo.mjs || true)" = 0 ]

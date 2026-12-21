@@ -14,7 +14,7 @@ def summarize(rows):
     passed = sum(row["hidden_passed"] for row in rows)
     total = sum(row["hidden_total"] for row in rows)
     added = sum(row["src_lines_added"] for row in rows)
-    comments = sum(row["comment_lines_added"] for row in rows)
+    comments = sum(row["comment_lines_added"] or 0 for row in rows)
     return {
         "cells": len(rows),
         "hidden_pass": f"{passed}/{total}",
@@ -58,6 +58,100 @@ def table(groups, labels):
     return "\n".join(lines)
 
 
+def pct_diff(kept, cold):
+    if kept is None or not cold:
+        return None
+    return (kept - cold) / cold * 100
+
+
+def fmt_pct(value):
+    return "-" if value is None else f"{value:+.0f}%"
+
+
+def fmt_num(value, digits=0):
+    return "-" if value is None else f"{value:,.{digits}f}"
+
+
+def rate(row, passed_key, total_key):
+    return row[passed_key] / row[total_key] if row.get(total_key) else 0.0
+
+
+def pair_stats(pairs):
+    metrics = {"explore_total": lambda row: row.get("explore_total", row.get("explore_calls")), "wall_s": lambda row: row.get("wall_s"),
+               "input_tokens": lambda row: row.get("input_tokens"), "hidden_rate": lambda row: rate(row, "hidden_passed", "hidden_total"),
+               "regress_rate": lambda row: rate(row, "regress_passed", "regress_total")}
+    stats = {}
+    for name, getter in metrics.items():
+        kept = [getter(pair["Bkept"]) for pair in pairs]
+        cold = [getter(pair["Bcold"]) for pair in pairs]
+        stats[name] = {"kept": median(kept), "cold": median(cold),
+                       "diff": median([pct_diff(a, b) for a, b in zip(kept, cold)])}
+    return stats
+
+
+def verdict(stats, lang):
+    if lang != "python-shop":
+        return "NOT SCORED: the keep/kill rules apply to python-shop pairs only."
+    explore, wall, tokens = stats["explore_total"]["diff"], stats["wall_s"]["diff"], stats["input_tokens"]["diff"]
+    regressed = (stats["hidden_rate"]["kept"] < stats["hidden_rate"]["cold"]
+                 or stats["regress_rate"]["kept"] < stats["regress_rate"]["cold"])
+    saves_time = wall is not None and wall <= -10
+    saves_tokens = tokens is not None and tokens <= -10
+    explore_drop = explore is not None and explore <= -30
+    notes = "Not checked here: judge approach score, stale or wrong injected facts, A-run overhead, tracker overhead."
+    if regressed:
+        return f"KILL: Bkept passes fewer hidden tests than Bcold (new failures). {notes}"
+    if not saves_time and not saves_tokens:
+        if explore_drop:
+            return (f"INCONCLUSIVE: explore calls {fmt_pct(explore)} but time {fmt_pct(wall)} and input tokens {fmt_pct(tokens)} "
+                    f"saved under 10%; fixture may be too small, re-run on a larger repo. {notes}")
+        return f"KILL: time {fmt_pct(wall)} and input tokens {fmt_pct(tokens)} saved under 10% on both, explore calls {fmt_pct(explore)}. {notes}"
+    if explore_drop:
+        return f"KEEP: explore calls {fmt_pct(explore)}, time {fmt_pct(wall)}, input tokens {fmt_pct(tokens)}, no new hidden failures. {notes}"
+    return f"INCONCLUSIVE: time or tokens dropped but explore calls only {fmt_pct(explore)} (need -30% or more). {notes}"
+
+
+def pairs_section(rows):
+    by_pair = defaultdict(dict)
+    for row in rows:
+        if row.get("pair"):
+            by_pair[row["pair"]][row["phase"]] = row
+    if not by_pair:
+        return []
+    groups = defaultdict(list)
+    for pair, phases in by_pair.items():
+        if "Bkept" in phases and "Bcold" in phases:
+            groups[pair.rsplit("-r", 1)[0]].append(phases)
+    sections = ["", "## Pairs", "",
+                "Medians over pairs. Diff is the median of per-pair (Bkept - Bcold) / Bcold. Regress is A's hidden tests re-run on B.", "",
+                "| Sequence | Pairs | Explore calls incl. subagents kept/cold (diff) | Wall s kept/cold (diff) | Input tokens kept/cold (diff) | "
+                "B hidden rate kept/cold | A regress rate kept/cold | Memo put/recall/shown/fresh/stale/drop (Bkept) |",
+                "|---|---|---|---|---|---|---|---|"]
+    verdicts = []
+    for sequence in sorted(groups):
+        pairs = groups[sequence]
+        stats = pair_stats(pairs)
+        memo = {op: sum((pair["Bkept"].get("memo") or {}).get(op, 0) for pair in pairs)
+                for op in ("put", "recall", "shown", "fresh", "stale", "drop")}
+
+        def cell(name, digits=0, percent=False):
+            entry = stats[name]
+            if percent:
+                return f"{entry['kept']:.0%}/{entry['cold']:.0%}"
+            return f"{fmt_num(entry['kept'], digits)}/{fmt_num(entry['cold'], digits)} ({fmt_pct(entry['diff'])})"
+
+        sections.append(
+            f"| {sequence} | {len(pairs)} | {cell('explore_total', 1)} | {cell('wall_s')} | {cell('input_tokens')} | "
+            f"{cell('hidden_rate', percent=True)} | {cell('regress_rate', percent=True)} | "
+            f"{'/'.join(str(memo[op]) for op in memo)} |")
+        verdicts.append(f"- {sequence}: {verdict(stats, pairs[0]['Bkept']['lang'])}")
+    incomplete = [pair for pair, phases in by_pair.items() if not ("Bkept" in phases and "Bcold" in phases)]
+    if incomplete:
+        sections += ["", f"Incomplete pairs ignored: {', '.join(sorted(incomplete))}"]
+    sections += ["", "## Verdict", ""] + verdicts
+    return sections
+
+
 def main():
     metrics_path = Path(sys.argv[1])
     rows = [json.loads(line) for line in metrics_path.read_text().splitlines() if line.strip()]
@@ -72,13 +166,14 @@ def main():
     for row in rows:
         by_arm[row["arm"]].append(row)
     sections = [f"# {title}", "", f"{len(rows)} runs, total cost ${sum(row['cost_usd'] for row in rows):.2f}.", "", "## By arm", "", table(by_arm, labels)]
-    for track in ("quick", "S", "M", "L", "XL", "XXL"):
+    for track in ("quick", "S", "M", "L", "XL", "XXL", "XXL2"):
         track_rows = defaultdict(list)
         for row in rows:
             if row["track"] == track:
                 track_rows[row["arm"]].append(row)
         if track_rows:
             sections += ["", f"## Track {track}", "", table(track_rows, labels)]
+    sections += pairs_section(rows)
     sections += ["", "## Per run", "", "| Run | Hidden | Visible | Typecheck | Time | Cost | Src lines | Comments | Report chars |", "|---|---|---|---|---|---|---|---|---|"]
     for row in sorted(rows, key=lambda row: row["cell"]):
         sections.append(

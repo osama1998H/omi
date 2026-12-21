@@ -1,6 +1,6 @@
 {
   "name": "omi",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
   "license": "MIT",
   "types": "./types/index.d.ts",

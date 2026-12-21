@@ -1,0 +1,1 @@
+{"name": "M0", "label": "Omi 0.0.5, memo off, Sonnet main", "model": "claude-sonnet-5-5", "plugins": ["../plugin"], "env": {"OMI_MEMO": "0"}}

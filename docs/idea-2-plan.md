@@ -1,5 +1,7 @@
 # Idea 2 plan: never pay twice for an answer
 
+**Status:** increment 1 built on `feat/idea-2-memo` (`plugin/hooks/memo.mjs`, bench `--sequence`, XXL2 track). Spikes S1 and S2 and the paid bench are not run yet. XXL2 bumps `SCHEMA_VERSION` to 3, so two XXL hidden tests that pin version 2 fail on any correct XXL2 result (ceiling 41/43 on the regression check; Bkept and Bcold are hit equally).
+
 This is a plan only. It builds on `exploration-approach-idea-2.md` and says where it disagrees with that file.
 
 ## 0. What the bench data changes

@@ -27,7 +27,7 @@ Add ideas here. Each one gets a short verdict and the cheapest test that would p
 
 **Idea:** treat agent work like dynamic programming. Store the answer to every sub-problem so no agent re-reads, re-explores or recomputes it.
 
-**Status:** not implemented.
+**Status:** exploration cache built (`plugin/hooks/memo.mjs`, see `docs/idea-2-plan.md`); bench verdict pending. Other applications not implemented.
 
 **Where it applies:**
 

@@ -26,7 +26,7 @@ Recommended model: `opusplan`. An Opus advisor (`advisorModel`) is optional, for
 | `omi:estimate` | Forecasts agent minutes from this project's timing log. |
 | `omi:setup` | Sets up a project. |
 | `omi:reframe` | Turns a vague request into a precise prompt. |
-| Hooks | No-comments guard, timing log, session card, status band. |
+| Hooks | No-comments guard, timing log, session card, status band, exploration cache (`memo.mjs`). |
 
 ## Modes
 
@@ -40,6 +40,8 @@ A hook blocks comments and docstrings as they are written, and again before Clau
 ## Data
 
 Everything stays in `<project>/.omi/`, excluded from git. Nothing leaves your machine.
+
+Saved exploration answers live in `<project>/.omi/memo/`. Set `OMI_MEMO=0` to turn the cache off.
 
 ## Requirements
 

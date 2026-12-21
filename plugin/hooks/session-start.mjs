@@ -39,4 +39,8 @@ const overlap = process.env.OMI_SKIP_OVERLAP_CHECK ? [] : OVERLAPPING.filter((na
 if (overlap.length) {
   card += `\nNote: ${overlap.join(", ")} ${overlap.length > 1 ? "are" : "is"} also enabled, with overlapping instructions. Where they conflict, follow Omi; tell the user once that disabling ${overlap.join(", ")} avoids the clash.\n`;
 }
+if (process.env.OMI_MEMO !== "0") {
+  const memo = join(dirname(fileURLToPath(import.meta.url)), "memo.mjs");
+  card += `\nAfter exploring and before your first edit, save each answer that took 3+ reads: \`node "${memo}" put --q "..." --files a,b [--scope "glob"]\` with the answer on stdin (at most 8 lines, cite path:line).\nIf a known answer proves wrong, run \`node "${memo}" drop <id>\` (the id in brackets).\n`;
+}
 process.stdout.write(card);
