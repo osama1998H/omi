@@ -21,6 +21,17 @@ async function estimateSince($: EngineInterface, since: number): Promise<number 
   }
 }
 
+async function planModeSince($: EngineInterface, since: number): Promise<boolean> {
+  try {
+    const file = `${await $.session.cwd()}/.omi/mode.json`;
+    if (!(await $.fs.exists(file))) return false;
+    const saved = JSON.parse(await $.fs.read(file)) as { mode: string; writtenAt: number };
+    return saved.mode === "plan" && saved.writtenAt * 1000 >= since;
+  } catch {
+    return false;
+  }
+}
+
 async function sessionUsd($: EngineInterface): Promise<number | null> {
   try {
     return (await $.session.usage()).cost?.usd ?? null;
@@ -32,15 +43,27 @@ async function sessionUsd($: EngineInterface): Promise<number | null> {
 export const register: Register = (on) => {
   let startedAt = 0;
   let ticker: Timer | null = null;
+  let planExited = false;
 
   on("prompt.submit", async ($, e, next) => {
     startedAt = await $.clock.now();
+    planExited = false;
     await update($, status, () => ({ running: true, mode: "quick", elapsedSeconds: 0, estimateSeconds: null, helpers: 0, sessionUsd: null }) as OmiStatus);
     ticker?.cancel();
     ticker = $.clock.every(1000, async () => {
       const elapsedSeconds = ((await $.clock.now()) - startedAt) / 1000;
       const estimateSeconds = await estimateSince($, startedAt);
-      await update($, status, (current) => (current ? { ...current, elapsedSeconds, estimateSeconds: estimateSeconds ?? current.estimateSeconds } : current));
+      const inPlan = !planExited && (await planModeSince($, startedAt));
+      await update($, status, (current) =>
+        current
+          ? {
+              ...current,
+              mode: inPlan && current.mode === "quick" ? "plan" : current.mode,
+              elapsedSeconds,
+              estimateSeconds: estimateSeconds ?? current.estimateSeconds,
+            }
+          : current,
+      );
     });
     return next(e);
   });
@@ -48,6 +71,10 @@ export const register: Register = (on) => {
   on("tool.call", async ($, e, next) => {
     const isRoadmap = e.tool === "Skill" && String((e as { skill?: unknown }).skill ?? "").endsWith("roadmap");
     const isHelper = e.tool === "Agent";
+    if (e.tool === "ExitPlanMode") {
+      planExited = true;
+      await update($, status, (current) => (current ? { ...current, mode: "quick" } : current));
+    }
     if (isRoadmap || isHelper) {
       await update($, status, (current) =>
         current ? { ...current, mode: isRoadmap ? "full" : current.mode, helpers: current.helpers + (isHelper ? 1 : 0) } : current,

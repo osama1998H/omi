@@ -92,14 +92,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       units: { type: "string", default: "1" },
       depth: { type: "string", default: "1" },
       project: { type: "string", default: process.env.CLAUDE_PROJECT_DIR ?? process.cwd() },
+      "print-only": { type: "boolean", default: false },
     },
   });
   const defaults = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "defaults.json"), "utf8"));
   const result = estimate({
     mode: values.mode, size: values.size, units: Number(values.units), depth: Number(values.depth), projectDir: values.project, defaults,
   });
-  mkdirSync(join(values.project, ".omi"), { recursive: true });
-  writeFileSync(join(values.project, ".omi", "current-estimate.json"), JSON.stringify({ seconds: result.seconds, writtenAt: Math.floor(Date.now() / 1000) }));
+  if (!values["print-only"]) {
+    mkdirSync(join(values.project, ".omi"), { recursive: true });
+    writeFileSync(join(values.project, ".omi", "current-estimate.json"), JSON.stringify({ seconds: result.seconds, writtenAt: Math.floor(Date.now() / 1000) }));
+  }
   const parts = Object.entries(result.breakdown).map(([phase, seconds]) => `${phase} ${minutes(seconds)}`).join(", ");
   process.stdout.write(`≈ ${minutes(result.seconds)} (${parts}; from ${result.source})\n`);
 }
