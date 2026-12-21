@@ -1,15 +1,18 @@
 {
   "name": "omi",
   "owner": {
-    "name": "Omi contributors"
+    "name": "osama1998H",
+    "url": "https://github.com/osama1998H"
   },
   "plugins": [
     {
       "name": "omi",
       "source": "./plugin",
-      "description": "Lean, parallel, model-routing harness: Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
+      "description": "Opus plans and reviews, Sonnet builds in parallel, Haiku explores. No comments, no dead code, short reports, agent-time estimates.",
       "version": "0.0.4",
-      "license": "MIT"
+      "license": "MIT",
+      "homepage": "https://github.com/osama1998H/omi"
     }
-  ]
+  ],
+  "description": "Omi: a lean Claude Code harness that routes each job to the right model."
 }

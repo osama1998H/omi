@@ -1,63 +1,57 @@
-# Omi
+# Omi plugin
 
-A lean harness for Claude Code. It routes each job to the model that fits it, and leaves the method to the model.
-
-| Job | Who |
-|---|---|
-| Search, read, run commands, web lookups, UI checks | `omi:scout`, `omi:qa` on Haiku |
-| Implement a unit with a clear shape | `omi:builder` on Sonnet, several in parallel |
-| Roadmap, design, hard debugging, review | the main session or `omi:reviewer` on Opus |
+Routes each job to the right model. Keeps instructions short.
 
 ## Install
 
 ```
-/plugin marketplace add <owner>/omi
+/plugin marketplace add osama1998H/omi
 /plugin install omi@omi
 ```
 
-It is then active in every project. To set up a project, run `/omi:setup`. It covers the model, permission mode, allowlist and QA checks.
+Run `/omi:setup` per project. It sets the model, permission mode and allowlist.
 
-The recommended model is `opusplan` (Opus in plan mode, Sonnet while executing), with `omi:reviewer` on Opus. An Opus advisor (`advisorModel`) is optional, for large or ambiguous work. See the benchmark below.
+Recommended model: `opusplan`. An Opus advisor (`advisorModel`) is optional, for large or vague work.
 
-## What it does
+## Parts
 
-- **Vague requests** are reframed into a precise prompt first (`omi:reframe`), automatically.
-- **Quick mode** (default): small clear changes are done directly with the least code that works.
-- **Full mode** (`omi:roadmap`): Omi plans independent units with disjoint files, builds them in parallel, integrates them, and gets one fresh-context Opus review of the whole diff.
-- **No comments:** a hook blocks code comments and docstrings as they are written, and again before Claude finishes. Tool pragmas and licence headers are allowed. To skip paths, list them in `.omi/no-comments-ignore`.
-- **No dead code:** builders delete what their change orphans, and the reviewer flags the rest. `/omi:sweep` runs each language's detector across the repo and keeps a ledger in `.omi/deadcode.md`.
-- **Agent-time estimates:** a hook logs timings to `.omi/timings.jsonl`. The log is kept per project and excluded from git. `omi:estimate` forecasts in agent minutes from that history.
-- **Short reports:** the first line says what works now, followed by at most 5 lines.
-- **Status band:** a line above the prompt shows the mode (quick or full), the time so far against the estimate, how many helpers ran, and the session cost.
-- **Review with a refactor hint:** `omi:reviewer` lists at most 5 findings and a verdict. When the code it touched has one clear refactoring opportunity, it adds a one-line refactor hint.
+| Part | What it does |
+|---|---|
+| `omi:scout` (Haiku) | Searches, reads, runs commands. Returns findings only. |
+| `omi:builder` (Sonnet) | Builds one unit with the least code that works. |
+| `omi:reviewer` (Opus) | Reviews the whole diff fresh. Max 5 findings, optional refactor hint, verdict. |
+| `omi:qa` (Haiku) | Checks the UI with Claude in Chrome or cua-driver. |
+| `omi:roadmap` | Plans independent units, builds in parallel, integrates, reviews once. |
+| `omi:sweep` | Finds dead code. Ledger in `.omi/deadcode.md`. |
+| `omi:estimate` | Forecasts agent minutes from this project's timing log. |
+| `omi:setup` | Sets up a project. |
+| `omi:reframe` | Turns a vague request into a precise prompt. |
+| Hooks | No-comments guard, timing log, session card, status band. |
 
-## Benchmark
+## Modes
 
-Omi was measured against bare Opus, bare Sonnet, Superpowers 7.0.2 and Ponytail 5.4.0. The harness has hidden tests, an Opus judge, and Python, TypeScript web, Rust, Go and .NET apps, from one-line fixes up to a feature across 13 modules. Full tables are in [`bench/`](../bench).
+- **Quick** (default): small change, done directly.
+- **Full** (`omi:roadmap`): plan, parallel builds, one review.
 
-| Large feature (13 modules, 3 runs each) | Hidden tests | Median time | Cost |
-|---|---|---|---|
-| **Omi + Sonnet main** | 100% | **80 s** | **$1.04** |
-| Sonnet, no plugin | 100% | 89 s | $1.10 |
-| Opus + Superpowers | 100% | 151 s | $2.84 |
-| Opus, no plugin | 100% | 147 s | $3.01 |
+## No comments
 
-- Across Rust, Go and .NET, Omi + Sonnet matched bare Sonnet's correctness.
-- It added **zero comments** (bare Opus adds about 5%).
-- It scored higher with the judge on code, path and report.
-- Parallel builders have not been exercised yet: no tested task was big enough for the model to split it.
+A hook blocks comments and docstrings as they are written, and again before Claude finishes. Tool pragmas and licence headers pass. Skip paths by listing them in `.omi/no-comments-ignore`.
 
-## Data it writes
+## Data
 
-Everything goes in `<project>/.omi/` and is excluded from git through `.git/info/exclude`. Nothing leaves the machine.
+Everything stays in `<project>/.omi/`, excluded from git. Nothing leaves your machine.
 
 ## Requirements
 
-- Node 18+ for the hooks.
-- `sh` and `awk` for the timing hook. On Windows these come with Git Bash, which Claude Code uses to run hooks there. CI runs the hook tests on Windows, macOS and Linux.
-- Claude Code 2.1.290 or later for the status band.
-- Optional: per-language dead-code tools (`/omi:setup` offers to install them), Claude in Chrome, and cua-driver for `omi:qa`.
+- Node 18+
+- `sh` and `awk` (Git Bash on Windows)
+- Claude Code 2.1.290+ for the status band
+- Optional: per-language dead-code tools, Claude in Chrome, cua-driver
+
+## Benchmark
+
+See the [root README](../README.md#results) and [`bench/`](../bench).
 
 ## Credits
 
-See [NOTICE](NOTICE). Omi adapts ideas from Superpowers, Ponytail, pstack and i-have-adhd.
+[NOTICE](NOTICE).

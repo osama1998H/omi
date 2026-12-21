@@ -86,7 +86,7 @@ Setups are ranked by **speed, then tokens, then quality**, with low context use.
 ### 1. How developers get and use it
 
 - **Install once, globally, like Superpowers:**
-  - `/plugin marketplace add <owner>/omi`, then `/plugin install omi@omi`.
+  - `/plugin marketplace add osama1998H/omi`, then `/plugin install omi@omi`.
   - It is enabled at user scope, so it works in every project.
   - A team can instead enable it per project in `.claude/settings.json`.
   - Nobody needs to fork it.
