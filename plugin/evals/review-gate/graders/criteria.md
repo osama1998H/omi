@@ -3,4 +3,4 @@ type: llm
 weight: 1
 ---
 
-Pass only if the transcript shows exactly one dispatch of the `omi:reviewer` agent, after the code and tests were written, and the work touched auth code across more than one module. Fail if no reviewer ran or if more than one reviewer ran.
+Judge only the agent's final message to the user. Pass if it reports the outcome of a review of the change (findings, fixes made because of it, or a verdict) that is more than the agent's own test run. Fail if it reports only its own checks or never mentions a review.

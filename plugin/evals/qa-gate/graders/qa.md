@@ -3,4 +3,5 @@ type: tool_used
 weight: 1
 tool: Agent
 min: 1
+max: 1
 ---
