@@ -30,7 +30,7 @@ python3 -I runner/report.py results/my-run/metrics.jsonl "My run"
 
 | Option | Values |
 |---|---|
-| `--arms` | Files in `arms/`. `A0` Opus, `A1` Sonnet, `A2` Superpowers, `A3` Ponytail, `B1` Omi + Opus, `B2v2` Omi + Sonnet. |
+| `--arms` | Files in `arms/`. `A0` Opus, `A1` Sonnet, `A2` Superpowers, `A3` Ponytail, `B1` Omi + Opus, `B2v2` Omi 0.0.3 + Sonnet, `B2v2-pin` Omi 0.0.5 + Sonnet (needs `git worktree add <dir> 67fa8ba`, path in the arm file), `B2v3` Omi 0.0.6 + Sonnet. |
 | `--langs` | `python`, `ts-web`, `rust`, `go`, `dotnet`, `python-shop` |
 | `--tracks` | `quick`, `S`, `M`, `L`, `XL`, `XXL` (`python-shop` only) |
 

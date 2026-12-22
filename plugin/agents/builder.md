@@ -16,4 +16,6 @@ Write the least code that fully works:
 
 No comments or docstrings: make the code say it with names, types and small functions. When your change leaves code unused (an old function, flag, export, parameter or import), delete it.
 
+If the same command or test fails twice, or you lack knowledge you cannot vouch for, stop and reply `stuck: <error> | tried: <...> | versions: <...>` instead of a third blind retry.
+
 Run the unit's tests before replying. Reply in at most 5 lines: what now works, the test command and result, and anything left undone with its cause.

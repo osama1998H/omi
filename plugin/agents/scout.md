@@ -13,3 +13,8 @@ Reply with findings only, at most 12 lines:
 - One line for anything you could not confirm.
 
 No file dumps, no preamble, no recap.
+
+For web-research questions, reply in at most 12 lines:
+- The easiest fix first (a command or code change), then a workaround if there is no direct fix.
+- 1-3 source links (official docs, changelog, issue or PR, Stack Overflow), each opened and confirmed, plus the version each applies to.
+- If nothing was found, say so plainly. Never invent a fix.

@@ -26,13 +26,16 @@ Recommended model: `opusplan`. An Opus advisor (`advisorModel`) is optional, for
 | `omi:estimate` | Forecasts agent minutes from this project's timing log. |
 | `omi:setup` | Sets up a project. |
 | `omi:reframe` | Turns a vague request into a precise prompt. |
-| Hooks | No-comments guard, timing log, session card, status band. |
+| Hooks | No-comments guard, timing log, outcome log, repeat-failure nudge, session card, status band. |
 
-## Modes
+## Flow
 
-- **Quick** (default): small change, done directly.
-- **Full** (`omi:roadmap`): plan, parallel builds, one review.
-- **Plan mode**: scouts explore in parallel (after a few direct reads a hook asks for a scout); the approved roadmap runs as-is.
+- **Plan mode**: scouts explore in parallel (after a few direct reads a hook asks for a scout). The plan holds a roadmap, an estimate and `Strategy:`, `Review:`, `QA:` lines. The approved plan runs as-is.
+- **Every other mode**: triage first. Simple and clear: do it directly. Key knowledge missing: scouts first. Otherwise: `omi:roadmap`.
+- **Strategy**: `parallel` builders when units own disjoint files and are worth it, else the main agent builds the units in order.
+- **Gates**: one `omi:reviewer` for a substantial or high-risk change; `omi:qa` for a UI change. Both apply on the direct path too.
+- **Unstuck**: the same command failing twice, or anything unclear or newer than the model's knowledge, goes to a web-research `omi:scout`. A hook notices repeat failures. A stuck builder replies `stuck: ...` and the main agent searches for it.
+- **Learn**: each finished estimate is logged against the real time in `.omi/outcomes.jsonl`. After 5 runs the estimate is calibrated on them.
 
 ## No comments
 

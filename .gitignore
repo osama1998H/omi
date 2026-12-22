@@ -9,3 +9,4 @@ __pycache__/
 .venv/
 bench/vendor/
 .DS_Store
+plugin/evals/results/
