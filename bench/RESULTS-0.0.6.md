@@ -18,17 +18,21 @@ By track, median time (0.0.5 / 0.0.6): S 15 s / 20 s, M 18 s / 20 s.
 
 ## Rerun: S and M, 3 runs per cell, one cell at a time
 
-24 runs, $1.72. The Opus judge scored run 1 of each cell (4 cells per arm).
+24 runs, $1.72. The Opus judge scored all 24.
 
 | Arm | Hidden tests | Mean time | Median time | Cost | Output tokens | Judge code / path / report |
 |---|---|---|---|---|---|---|
-| B2v2-pin (0.0.5) | 90/90 | 18.1 s | 16.1 s | $0.855 | 22,466 | 4.8 / 4.0 / 4.0 |
-| B2v3 (0.0.6) | 90/90 | 18.1 s | 16.8 s | $0.861 | 22,681 | 3.8 / 4.0 / 3.8 |
+| B2v2-pin (0.0.5) | 90/90 | 18.1 s | 16.1 s | $0.855 | 22,466 | 4.67 / 4.08 / 4.17 |
+| B2v3 (0.0.6) | 90/90 | 18.1 s | 16.8 s | $0.861 | 22,681 | 4.00 / 3.83 / 3.92 |
+
+Judge code score by slice (0.0.5 / 0.0.6): S 4.83 / 3.67, M 4.50 / 4.33, python 4.67 / 4.33, ts-web 4.67 / 3.67.
 
 - Time, cost and tokens are the same within 1%. The gap in the first run was noise from running three cells at once.
-- The judge's code score is a point lower for 0.0.6, but on four cells per arm and one run each. Its notes name one-off causes (duplicate aliased imports in a test, a test that passes by accident), not a pattern. Not enough to call a regression.
+- The code-quality gap is real and concentrated in one cell. In `ts-web` S, 0.0.6 scored code 3 in all three runs (0.0.5 scored 5 in all three). The cause is the same each time: 0.0.6 never opens the existing test file, appends a new test block with aliased re-imports (`TaskStore as PriorityStore`, `it as pit`), and the judge marks that down. 0.0.5 appended too, but reused the existing imports.
+- Everywhere else the two are within the noise of a one-point judge scale.
+- Both arms edit through Bash scripts here, so "use Edit/Write" is not what separates them.
 - Still no helper agents, so the gates and the unstuck hook were not exercised here.
 
 ## Verdict
 
-0.0.6 costs nothing measurable at S and M and passes every hidden test. Its gates are covered by the evals, not the bench. To check the code-quality gap, re-score all three runs of each cell with the judge.
+0.0.6 is as fast and as cheap as 0.0.5 and passes every hidden test, but writes worse tests in one scenario: it does not read the existing test file before adding to it. Suggested fix, to be benched before release: one card line telling the agent to read the existing tests and reuse their imports and structure before adding a test.
